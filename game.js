@@ -462,7 +462,7 @@
   function say(html, mood = 'normal') {
     const b = $('#bubble'), m = $('#mascot');
     b.innerHTML = html;
-    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    b.classList.remove('pop', 'open'); void b.offsetWidth; b.classList.add('pop');
     m.classList.remove('happy', 'sad'); void m.offsetWidth;
     if (mood === 'happy' || mood === 'sad') m.classList.add(mood);
     const mouth = $('.m-mouth');
@@ -504,7 +504,7 @@
     const boss = !level.bonus && qi === level.questions.length - 1;
     const isBuild = q.type === 'build';
 
-    $('#level-label').textContent = `${level.title.replace(/^\S+\s/, '')} · ${level.bonus ? 'Défi' : 'Question'} ${qi + 1} / ${level.questions.length}`;
+    $('#level-label').innerHTML = `<span class="lbl">${level.title.replace(/^\S+\s/, '')} · ${level.bonus ? 'Défi' : 'Question'} </span>${qi + 1} / ${level.questions.length}`;
     $('#level-name').textContent = isBuild ? `Construis : ${q.name}` : q.name;
     $('#boss-bar').hidden = true;
     $('#mascot').classList.toggle('boss', boss);
@@ -558,9 +558,28 @@
         'Si tu bloques sur un nombre impair, essaie de tout doubler.',
         'Observe la balance : elle penche du côté qui a le plus de perles.',
       ];
-      say(`<b>${q.name}</b>. ${tips[qi % tips.length]}`);
+      say(tips[qi % tips.length]);
     }
     if (boss) startBoss(level.bossTime);
+    fitScreen();
+  }
+
+  // sur smartphone, la zone de jeu rétrécit au besoin pour tenir sans défiler
+  const phone = matchMedia('(max-width: 600px)');
+  function fitScreen() {
+    const area = $('.play-area'), box = $('#play-fit');
+    box.style.zoom = '';
+    $('#bubble').classList.remove('open');
+    if (!phone.matches || $('#screen-game').hidden) return;
+    let z = 1;
+    const cs = getComputedStyle(area);
+    for (let k = 0; k < 6; k++) {
+      const need = box.getBoundingClientRect().height, have = area.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      if (need <= have) break;
+      z = Math.max(.55, z * have / need - .005);
+      box.style.zoom = z.toFixed(3);
+    }
+    if (state) state.species.forEach(sp => sp.card && sp.card.isConnected && fitJewels(sp));
   }
 
   /* =========================================================
@@ -1386,6 +1405,7 @@
       $('#counter').hidden = !save.counterOpen;
       $('#count-btn').setAttribute('aria-pressed', String(save.counterOpen));
       update(true);
+      fitScreen();
     });
     $('#back-btn').addEventListener('click', () => { Sound.init(); Sound.click(); goHome(); });
     $('#logo-btn').addEventListener('click', goHome);
@@ -1423,7 +1443,7 @@
     let resizeT;
     addEventListener('resize', () => {
       clearTimeout(resizeT);
-      resizeT = setTimeout(() => { fitCodes(); if (state) state.species.forEach(sp => sp.card && sp.card.isConnected && fitJewels(sp)); }, 150);
+      resizeT = setTimeout(() => { fitCodes(); fitScreen(); if (state) state.species.forEach(sp => sp.card && sp.card.isConnected && fitJewels(sp)); }, 150);
     });
     document.addEventListener('click', e => {
       const tok = e.target.closest('.tok');
@@ -1432,6 +1452,10 @@
       tok.classList.toggle('open');
       if (tok.dataset.el) Sound.tick(tok.dataset.el); else Sound.pop(2);
     });
+
+    // un long message de la mascotte se déplie quand on le touche
+    $('#bubble').addEventListener('click', () => $('#bubble').classList.toggle('open'));
+    if (document.fonts) document.fonts.ready.then(fitScreen);
 
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
