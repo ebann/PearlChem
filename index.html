@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PearlChem · L'Atelier des Perles</title>
+  <meta name="theme-color" content="#ffe3f1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <div id="bg-bubbles" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <button class="logo" id="logo-btn" title="Accueil">
+      <span class="logo-beads"><i style="--c:#ff4f6d"></i><i style="--c:#f3f1ff"></i><i style="--c:#3f7bff"></i></span>
+      <span class="logo-text">Pearl<b>Chem</b></span>
+    </button>
+    <div class="topbar-right">
+      <span class="total-stars" id="total-stars">★ 0</span>
+      <button class="btn coffret-btn" id="coffret-btn">💎 Coffret <small id="coffret-count"></small></button>
+      <button class="icon-btn" id="sound-btn" title="Son">🔊</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ====== ACCUEIL ====== -->
+    <section id="screen-home" class="screen">
+      <div class="hero">
+        <h1 class="title">L'Atelier des <span class="shine-text">Perles</span></h1>
+        <p class="subtitle">Équilibre les équations chimiques en fabriquant des bijoux de perles !</p>
+        <div class="hero-jewels" id="hero-jewels"></div>
+      </div>
+
+      <div class="howto">
+        <div class="howto-card">
+          <div class="howto-num">1</div>
+          <h3>Une perle = un atome</h3>
+          <p>Chaque couleur, c'est un élément chimique différent.</p>
+          <div class="legend" id="home-legend"></div>
+        </div>
+        <div class="howto-card">
+          <div class="howto-num">2</div>
+          <h3>Un bijou = une molécule</h3>
+          <p>Bagues, boucles d'oreilles, bracelets et colliers sont des assemblages de perles.</p>
+        </div>
+        <div class="howto-card">
+          <div class="howto-num">3</div>
+          <h3>Équilibre !</h3>
+          <p>Ajoute des bijoux avec <b>+</b> et <b>−</b> pour avoir <b>autant de perles de chaque couleur</b> à gauche et à droite.</p>
+          <p class="quote">« Rien ne se perd, rien ne se crée, tout se transforme. » — Lavoisier</p>
+        </div>
+      </div>
+
+      <div id="levels"></div>
+      <footer class="foot">
+        Fait avec 💖 et beaucoup de perles · Ta progression est sauvegardée sur cet appareil.
+        <div><button class="btn ghost reset-all" id="reset-all-btn">🗑️ Recommencer à zéro</button></div>
+      </footer>
+    </section>
+
+    <!-- ====== JEU ====== -->
+    <section id="screen-game" class="screen" hidden>
+      <div class="game-head">
+      <div class="game-top">
+        <button class="btn ghost" id="back-btn">← Niveaux</button>
+        <div class="level-title">
+          <div class="level-label" id="level-label">Niveau 1</div>
+          <div class="level-name" id="level-name">…</div>
+        </div>
+        <div class="tools">
+          <button class="btn tool" id="reveal-btn">🔍 <span class="lbl">Tout révéler</span></button>
+          <button class="btn tool" id="count-btn" aria-pressed="false">🧮 <span class="lbl">Compter les perles</span></button>
+          <button class="btn tool" id="hint-btn">💡 <span class="lbl">Indice</span> <small>(−1★)</small></button>
+          <button class="btn tool" id="reset-btn" title="Recommencer">↺</button>
+        </div>
+      </div>
+
+      <div class="boss-bar" id="boss-bar" hidden><div class="boss-fill" id="boss-fill"></div><span id="boss-text"></span></div>
+      <div class="legend game-legend" id="game-legend"></div>
+      </div>
+
+      <div class="play-area">
+
+      <div id="equation" class="equation"></div>
+      <div id="workshop" class="workshop" hidden></div>
+
+      <div id="counter" class="counter" hidden></div>
+
+      </div>
+
+      <div class="bottom-row">
+        <div class="mascot" id="mascot">
+          <svg class="mascot-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <radialGradient id="mascotG" cx="35%" cy="30%" r="75%">
+                <stop offset="0" stop-color="#fff0fa"/>
+                <stop offset=".5" stop-color="#ff8fd0"/>
+                <stop offset="1" stop-color="#c2408f"/>
+              </radialGradient>
+            </defs>
+            <ellipse class="m-shadow" cx="50" cy="95" rx="24" ry="4" fill="rgba(80,40,120,.2)"/>
+            <g class="m-body">
+              <circle cx="50" cy="52" r="38" fill="url(#mascotG)"/>
+              <ellipse cx="35" cy="33" rx="12" ry="7" fill="#fff" opacity=".75" transform="rotate(-30 35 33)"/>
+              <g class="m-eyes">
+                <ellipse cx="38" cy="52" rx="5" ry="7" fill="#3a1d4d"/>
+                <ellipse cx="62" cy="52" rx="5" ry="7" fill="#3a1d4d"/>
+                <circle cx="40" cy="49" r="2" fill="#fff"/>
+                <circle cx="64" cy="49" r="2" fill="#fff"/>
+              </g>
+              <circle cx="27" cy="64" r="5" fill="#ff4f9a" opacity=".45"/>
+              <circle cx="73" cy="64" r="5" fill="#ff4f9a" opacity=".45"/>
+              <path class="m-crown" d="M30 18 L34 0 L43 10 L50 -4 L57 10 L66 0 L70 18Z" fill="#ffd23f" stroke="#c4932c" stroke-width="2"/>
+              <path class="m-mouth" d="M42 66 Q50 74 58 66" stroke="#3a1d4d" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <div class="bubble" id="bubble">Bonjour !</div>
+        </div>
+        <button class="check-btn" id="check-btn"><span>Vérifier ✨</span></button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ====== VICTOIRE ====== -->
+  <div class="modal" id="win-modal" hidden>
+    <div class="modal-card">
+      <div class="win-title">Bravo !</div>
+      <div class="stars" id="win-stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <div class="win-note" id="win-note"></div>
+      <div class="win-eq" id="win-eq"></div>
+      <div id="win-scene"></div>
+      <div class="fact"><b>💡 Le savais-tu ?</b><span id="win-fact"></span></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="replay-btn">↺ Rejouer</button>
+        <button class="btn ghost" id="levels-btn">Niveaux</button>
+        <button class="btn primary" id="next-btn">Niveau suivant ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== COFFRET ====== -->
+  <div class="modal" id="coffret-modal" hidden>
+    <div class="modal-card wide">
+      <h2 class="reset-title" id="coffret-title">💎 Mon coffret</h2>
+      <p class="reset-text">Réussis des questions pour collectionner les composés. Clique sur l'un d'eux pour voir sa fiche.</p>
+      <div class="fiche" id="fiche" hidden></div>
+      <div class="coffret-grid" id="coffret-grid"></div>
+      <h3 class="bonus-title">Défis bonus : les grosses molécules</h3>
+      <div class="bonus-list" id="bonus-list"></div>
+      <div class="modal-actions"><button class="btn primary" id="coffret-close">Fermer</button></div>
+    </div>
+  </div>
+
+  <!-- ====== CONFIRMATION REMISE À ZÉRO ====== -->
+  <div class="modal" id="reset-modal" hidden>
+    <div class="modal-card">
+      <div class="reset-icon">😮</div>
+      <h2 class="reset-title">Tout recommencer ?</h2>
+      <p class="reset-text">Toutes tes étoiles et tous les niveaux débloqués seront effacés. On ne pourra pas revenir en arrière !</p>
+      <div class="modal-actions">
+        <button class="btn primary" id="reset-cancel-btn">Non, je garde tout</button>
+        <button class="btn danger" id="reset-confirm-btn">Oui, tout effacer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="scenes.js"></script>
+  <script src="compounds.js"></script>
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>
