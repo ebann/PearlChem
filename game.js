@@ -473,7 +473,7 @@
     $('#coffret-count').textContent = `${collected()}/${COLLECTABLE}`;
   }
 
-  const ATOM_MODES = { build: '⚛️ Fabrique l\'atome', ion: '⚡ Atome ou ion ?', who: '❓ Qui suis-je ?', hands: '✋ Combien de mains ?' };
+  const ATOM_MODES = { meet: '👋 Fais connaissance', build: '⚛️ Fabrique l\'atome', ion: '⚡ Atome ou ion ?', who: '❓ Qui suis-je ?', hands: '✋ Combien de mains ?' };
   const questionLabel = q => q.type === 'build' ? '🔧 Construis la molécule'
     : q.type === 'atom' ? ATOM_MODES[q.mode]
     : `${q.r.map(formulaHTML).join(' + ')} → ${q.p.map(formulaHTML).join(' + ')}`;
@@ -674,7 +674,7 @@
     const open = isUnlocked(li, qi), stars = save.stars[q.id] || 0;
     const boss = !!level.bossTime && qi === level.questions.length - 1;
     const isNext = nxt && nxt[1] === li && nxt[2] === qi;
-    const ic = !open ? '🔒' : boss ? '👑' : { atom: '⚛️', build: '🔧', eq: '⚗️' }[q.type];
+    const ic = !open ? '🔒' : boss ? '👑' : q.mode === 'meet' ? '👋' : { atom: '⚛️', build: '🔧', eq: '⚗️' }[q.type];
     const deco = PATH_DECO[level.island.id], side = Math.sin(k * 1.05) > 0 ? 'l' : 'r';
     return `<button class="stone t-${q.type}${boss ? ' boss' : ''}${stars ? ' done' : ''}${isNext ? ' next' : ''}" data-li="${li}" data-qi="${qi}" data-id="${q.id}" style="--k:${k}" ${open ? '' : 'disabled'}>
       <span class="st-deco ${side}" aria-hidden="true">${deco[k % deco.length]}</span>
@@ -863,7 +863,7 @@
     setHintLabel();
 
     if (isAtom && q.tuto === 1) {
-      say(`Bienvenue sur l'archipel ! 👋 Un atome, c'est un <b>noyau</b> (des protons ➕ et des neutrons) et des <b>électrons</b> ➖ qui tournent autour. ${q.clue}`);
+      say(`Ouvrons un atome ! 🔍 Un atome, c'est un <b>noyau</b> (des protons ➕ et des neutrons) et des <b>électrons</b> ➖ qui tournent autour. ${q.clue}`);
     } else if (isAtom && q.note) {
       say(q.note, 'oh');
     } else if (isAtom && (q.mode === 'build' || q.mode === 'ion') && state.tier >= 3) {
@@ -945,6 +945,11 @@
       ['#atomlab .ptable', 'Le tableau te donne toujours le nombre de protons.'],
       T_HELP,
       ['#check-btn', 'Touche <b>✓</b> pour vérifier ton ion !'],
+    ],
+    'atom-meet': [
+      ['#atomlab .meet-card', 'Voici une <b>perle-atome</b>. Chaque sorte d\'atome a sa <b>couleur</b> et son <b>symbole</b> (1 ou 2 lettres).'],
+      ['#atomlab .atom-choices', 'Touche la bonne réponse : c\'est tout !'],
+      T_HELP,
     ],
     'atom-who': [
       ['#atomlab .atom-stage', 'Qui suis-je ? Compte les <b>protons</b> (les perles avec un +) dans mon noyau.'],
@@ -1467,12 +1472,29 @@
     state.target = { p: Z, n: q.A - Z, e: Z - q.charge };
     state.atom = make ? { p: 0, n: 0, e: 0 } : { p: Z, n: q.A - Z, e: Z };
     state.locked = make ? [] : ['p', 'n', 'e'];
-    state.answer = q.mode === 'who' ? q.el : q.mode === 'hands' ? handsOf(Z) : null;
+    state.answer = q.mode === 'who' || q.mode === 'meet' ? q.el : q.mode === 'hands' ? handsOf(Z) : null;
   }
 
   // plus on avance (île après île), moins l'objectif donne d'aide
+  const bigBead = el => `<svg class="big-bead" viewBox="-12 -12 24 24">${beadMarkup(el, 0, 0, 0)}</svg>`;
+  function buildMeet() {
+    const q = state.q, lab = $('#atomlab'), e = ELEMENTS[q.el], byName = q.ask === 'name';
+    const card = byName
+      ? `<div class="meet-card mystery">${bigBead(q.el)}<div class="meet-name">???</div><small>Une perle ${e.adj.replace(/s$/, '')} avec un <b>${q.el}</b></small></div>`
+      : `<div class="meet-card">${bigBead(q.el)}<div class="meet-name">${e.name}</div>
+          <div class="meet-id"><span>🎨 Couleur : <b>${e.adj.replace(/s$/, '')}</b></span><span>🔤 Symbole : <b>${q.el}</b></span></div></div>`;
+    const goal = byName ? '🤔 <b>Comment s\'appelle-t-elle ?</b>' : `👇 Retrouve la perle de ${theName(e.name)} !`;
+    lab.innerHTML = `<div class="meet">${card}<div class="atom-goal">${goal}</div>
+      <div class="atom-choices meet-choices">${q.choices.map(c => byName
+        ? `<button class="btn achoice" data-c="${c}">${ELEMENTS[c].name}</button>`
+        : `<button class="btn achoice bead-choice" data-c="${c}" aria-label="Perle ${c}">${bigBead(c)}</button>`).join('')}</div></div>`;
+    $$('.achoice', lab).forEach(b => b.addEventListener('click', () => answerAtom(b)));
+    $('#game-legend').innerHTML = '';
+  }
+
   function buildAtomLab() {
     const q = state.q, lab = $('#atomlab'), tier = state.tier, Z = state.target.p;
+    if (q.mode === 'meet') { buildMeet(); return; }
     const choice = q.mode === 'who' || q.mode === 'hands', hard = tier >= 3;
     const goal = {
       build: hard ? '🎯 Fabrique cet atome' : `🎯 Fabrique : <b>${q.name}</b>`,
@@ -1546,7 +1568,9 @@
     Sound.error();
     btn.disabled = true; btn.classList.add('wrong'); shake(btn);
     const c = btn.dataset.c;
-    let msg = state.q.mode === 'who'
+    let msg = state.q.mode === 'meet'
+      ? `Oups, ça c'est la perle ${ofName(ELEMENTS[c].name)} : ${ELEMENTS[c].adj.replace(/s$/, '')}, avec un ${c}. ${state.q.ask === 'name' ? 'Regarde bien sa couleur et sa lettre !' : `Cherche la perle ${ELEMENTS[state.q.el].adj.replace(/s$/, '')} avec un <b>${state.q.el}</b>.`}`
+      : state.q.mode === 'who'
       ? `Ce n'est pas moi ! ${cap1(theName(zName(zOf(c))))} a ${zOf(c)} protons. Compte bien les miens.`
       : 'Pas tout à fait : compte les petites places vides sur mon <b>dernier</b> anneau (le plus grand).';
     if (state.wrong >= 2 && !state.hintUsed) msg += ' Le bouton 💡 te donne un rappel.';
@@ -1555,7 +1579,7 @@
 
   function checkAtom() {
     const q = state.q, a = state.atom, t = state.target;
-    if (q.mode === 'who' || q.mode === 'hands') { say('Touche la bonne réponse en dessous 👇', 'oh'); return; }
+    if (q.mode === 'who' || q.mode === 'hands' || q.mode === 'meet') { say('Touche la bonne réponse en dessous 👇', 'oh'); return; }
     if (a.p === t.p && a.n === t.n && a.e === t.e) { win(); return; }
     state.wrong++;
     Sound.error();
@@ -1575,7 +1599,7 @@
   // 1er appui : un rappel de cours (gratuit). Ensuite : un indice ciblé (−1★), jamais la réponse.
   function atomHint() {
     const q = state.q, a = state.atom, t = state.target;
-    const choice = q.mode === 'who' || q.mode === 'hands';
+    const choice = q.mode === 'who' || q.mode === 'hands' || q.mode === 'meet';
     if (!choice && a.p === t.p && a.n === t.n && a.e === t.e) { say('Tout est déjà parfait ! Appuie sur <b>✓</b>', 'happy'); return; }
     const step = state.hintStep++;
     if (step === 0) showRappel(atomRappel());
@@ -1648,7 +1672,7 @@
   }
 
   async function glowAtom() {
-    const svg = $('#atom-stage .atom-svg');
+    const svg = $('#atom-stage .atom-svg') || $('#atomlab .achoice.right');
     svg.classList.add('win');
     Sound.whoosh();
     const [x, y] = centerOf(svg);
@@ -1838,6 +1862,10 @@
           : `${partIcon('e')} Pas de charge écrite en haut à droite : l'atome est neutre, il a <b>autant d'électrons que de protons</b>.`,
       ] };
     }
+    if (q.mode === 'meet') return { t: '🎨 Les perles-atomes', x: `<div class="rp-hands">${['H', 'O', 'C', 'N'].map(e => `<div>${beadIcon(e)}<b>${ELEMENTS[e].name}</b><small>${ELEMENTS[e].adj.replace(/s$/, '')} · ${e}</small></div>`).join('')}</div>`, h: [
+      'Chaque sorte d\'atome a sa <b>couleur</b> de perle et son <b>symbole</b> : 1 ou 2 lettres.',
+      'Le symbole, c\'est souvent la 1re lettre de son nom : <b>H</b> pour hydrogène, <b>O</b> pour oxygène, <b>C</b> pour carbone.',
+      'Mais pas toujours : l\'azote s\'écrit <b>N</b>, car en latin il s\'appelle « nitrogenium » !'] };
     if (q.mode === 'who') return { t: '🔎 Comment trouver qui je suis ?', x: ptableHTML(), h: [
       `${partIcon('p')} Compte les perles <b>avec un +</b> dans mon noyau : ce sont mes protons.`,
       'Dans le tableau, le <b>petit numéro</b> de chaque case = son nombre de protons. Cherche le mien !',
@@ -2015,7 +2043,7 @@
       say(`Magnifique ! Tu as fabriqué une molécule de <b>${q.name}</b> 🎉`, 'happy');
       await glowMolecule();
     } else if (isAtom) {
-      say({ build: `Bravo ! Tu as fabriqué un atome ${ofName(q.name)} ⚛️`, ion: `Bravo ! Voici l'ion ${q.el}<sup>${chargeLabel(q.charge)}</sup> ⚡`,
+      say({ meet: `Oui ! C'est ${theName(zName(state.target.p))} ! 🎉 Tu le reconnaîtras partout.`, build: `Bravo ! Tu as fabriqué un atome ${ofName(q.name)} ⚛️`, ion: `Bravo ! Voici l'ion ${q.el}<sup>${chargeLabel(q.charge)}</sup> ⚡`,
         who: `Bien trouvé : je suis ${theName(zName(state.target.p))} ! 🎉`, hands: `Exactement : ${state.answer} main${state.answer > 1 ? 's' : ''} ! 🎉` }[q.mode], 'happy');
       await glowAtom();
     } else {
@@ -2028,7 +2056,7 @@
     Sound.win();
     $$('#equation .jewel').forEach((j, k) => { j.style.setProperty('--cd', (k * 50) + 'ms'); j.classList.remove('celebrate'); void j.offsetWidth; j.classList.add('celebrate'); });
     const cols = (isAtom ? ['#ff5a76', '#4fb0ff', '#c9c3dc'] : state.elements.map(e => ELEMENTS[e].color)).concat(['#ff6fb5', '#ffd23f']);
-    const [cx, cy] = centerOf(isBuild ? $('#workshop .mol') : isAtom ? $('#atom-stage') : $('#scale'));
+    const [cx, cy] = centerOf(isBuild ? $('#workshop .mol') : isAtom ? ($('#atom-stage') || $('#atomlab .meet-card')) : $('#scale'));
     FX.burst(cx, cy, { n: 60, speed: 12, size: [4, 9], colors: cols });
     FX.burst(innerWidth * .2, innerHeight * .6, { n: 30, speed: 13, size: [4, 8], colors: cols, spread: 1, angle: -Math.PI / 2.6 });
     FX.burst(innerWidth * .8, innerHeight * .6, { n: 30, speed: 13, size: [4, 8], colors: cols, spread: 1, angle: -Math.PI / 1.6 });
@@ -2078,7 +2106,8 @@
     const side = s => state.species.filter(sp => sp.side === s)
       .map(sp => (sp.coef > 1 ? `<span class="c">${sp.coef}</span> ` : '') + formulaHTML(sp.str)).join(' + ');
     $('#win-eq').innerHTML = isAtom
-      ? (q.mode === 'who' ? `<span class="c">${zName(t.p)}</span> : n°${t.p}, donc ${t.p} protons`
+      ? (q.mode === 'meet' ? `<span class="meet-win">${beadIcon(q.el)}</span> <span class="c">${q.el}</span> = ${zName(t.p)}`
+        : q.mode === 'who' ? `<span class="c">${zName(t.p)}</span> : n°${t.p}, donc ${t.p} protons`
         : q.mode === 'hands' ? `${zName(t.p)} : <span class="c">${state.answer}</span> main${state.answer > 1 ? 's' : ''}`
         : `${t.p} protons + ${t.n} neutrons + ${t.e} électrons = <span class="c">${q.mode === 'ion' ? `${q.el}<sup>${chargeLabel(q.charge)}</sup>` : `${zName(t.p)} ${q.A}`}</span>`)
       : isBuild
@@ -2275,6 +2304,24 @@
       vt('next', () => { closeWin(); startQuestion(...nx); });
     });
 
+    // en local seulement : un bouton pour tout marquer comme réalisé
+    if (['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname)) {
+      const db = $('#debug-btn');
+      db.hidden = false;
+      db.addEventListener('click', () => {
+        if (!confirm('🐞 Debug : tout marquer comme réalisé (3 étoiles partout, couronnes, coffret plein) ?')) return;
+        LEVELS.forEach(l => l.questions.forEach((q, qi) => {
+          save.stars[q.id] = 3;
+          if (l.bossTime && qi === l.questions.length - 1) save.crowns[q.id] = 1;
+          if (q.type === 'atom') save.atoms[atomKey(q)] = 1;
+        }));
+        ALL_COMPOUNDS.forEach(f => { save.collection[f] = 1; });
+        save.tuto = Object.fromEntries(['eq', 'ioneq', 'build', 'atom-meet', 'atom-build', 'atom-ion', 'atom-who', 'atom-hands'].map(k => [k, 1]));
+        save.v = 3;
+        persist();
+        location.reload();
+      });
+    }
     const rappel = $('#rappel-modal');
     rappel.addEventListener('click', () => { Sound.click(); rappel.hidden = true; });
     $('#tuto-again').addEventListener('click', e => { e.stopPropagation(); Sound.click(); rappel.hidden = true; if (state) tutorial(tutoKind()); });
@@ -2394,7 +2441,7 @@
         const Z = zOf(q.el);
         if (Z < 1) bad('élément inconnu ' + q.el);
         else if (q.A < Z || q.A - Z > PARTS.n.max || Z - q.charge < 0 || Z - q.charge > PARTS.e.max) bad('atome impossible');
-        else if (q.mode === 'who' && !q.choices.includes(q.el)) bad('la bonne réponse manque');
+        else if ((q.mode === 'who' || q.mode === 'meet') && !q.choices.includes(q.el)) bad('la bonne réponse manque');
         else if (q.mode === 'hands' && !q.choices.includes(handsOf(Z))) bad('la bonne réponse manque');
         return;
       }

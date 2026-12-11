@@ -135,6 +135,19 @@
       'Méthane, éthane, propane… on ajoute à chaque fois un carbone et deux hydrogènes à la chaîne.'),
   ];
 
+  /* ---------- Faisons connaissance : reconnaître les perles-atomes ----------
+     ask 'bead' = on montre l'atome, on retrouve sa perle ; ask 'name' = on montre une perle, on trouve son nom */
+  const MEET = [
+    atom('r1', 'meet', 'H', 1, 'L\'hydrogène', 'Bienvenue sur l\'archipel ! 👋 Tout ce qui existe est fait de minuscules perles : les <b>atomes</b>. Voici le premier : l\'<b>hydrogène</b>.',
+      'L\'hydrogène est l\'atome le plus petit et le plus léger. Il y en a dans chaque goutte d\'eau !', { ask: 'bead', choices: ['O', 'H', 'C'] }),
+    atom('r2', 'meet', 'O', 16, 'L\'oxygène', 'Voici l\'<b>oxygène</b>, l\'atome du gaz que tu respires.',
+      'Ta perle d\'oxygène sera toujours rouge, avec un O. Tu la retrouveras dans l\'eau, l\'air… et le feu !', { ask: 'bead', choices: ['H', 'C', 'O'] }),
+    atom('r3', 'meet', 'C', 12, 'Le carbone', 'Voici le <b>carbone</b>, l\'atome du charbon et des mines de crayon.',
+      'Le carbone est partout dans le vivant : dans le bois, le sucre… et dans ton corps !', { ask: 'bead', choices: ['C', 'O', 'H'] }),
+    atom('r4', 'meet', 'O', 16, 'Qui est cette perle ?', 'Une perle est arrivée toute seule… Tu te souviens de son nom ?',
+      'Bravo, tu reconnais déjà les perles ! Rouge avec un O : c\'est l\'oxygène.', { ask: 'name', choices: ['H', 'O', 'C'] }),
+  ];
+
   /* ---------- Au cœur des atomes ---------- */
   const ATOMS = [
     atom('p1', 'build', 'H', 1, 'Hydrogène', 'Mets <b>1 proton</b> au centre et <b>1 électron</b> qui tourne autour.',
@@ -201,7 +214,7 @@
   /* ---------- L'archipel : chaque île est un thème, ses étapes montent en difficulté ----------
      On range les questions par identifiant : déplacer une question ne change rien à la progression. */
   const Q = {};
-  [...L1, ...L2, ...L3, ...X, ...BONUS, ...ATOMS, ...MORE].forEach(q => { if (Q[q.id]) console.error('Identifiant en double : ' + q.id); Q[q.id] = q; });
+  [...L1, ...L2, ...L3, ...X, ...BONUS, ...MEET, ...ATOMS, ...MORE].forEach(q => { if (Q[q.id]) console.error('Identifiant en double : ' + q.id); Q[q.id] = q; });
   Q.a2.tuto = 1;   // première équation : la mascotte explique les + et −
   Q.a7.tuto = 2;
   Q.a1.start = [2, 2, 1];
@@ -210,6 +223,10 @@
 
   // les petites histoires animées qui suivent chaque atome réussi
   const STORY = {
+    r1: { pics: [['💧', 'l\'eau'], ['☀️', 'le Soleil'], ['🎈', 'tout léger']] },
+    r2: { pics: [['🫁', 'tes poumons'], ['💧', 'l\'eau'], ['🔥', 'le feu']] },
+    r3: { pics: [['✏️', 'la mine'], ['🌳', 'le bois'], ['💎', 'le diamant']] },
+    r4: { pics: [['🔴', 'rouge'], ['🅾️', 'le O'], ['🫁', 'l\'air']] },
     p1: { pics: [['☀️', 'le Soleil'], ['💧', 'l\'eau'], ['🚀', 'les fusées']] },
     p2: { pics: [['🫁', 'tes poumons'], ['🔥', 'le feu'], ['💧', 'l\'eau']] },
     p3: { pics: [['💨', '78 % de l\'air'], ['🌱', 'les engrais'], ['🧬', 'ton ADN']] },
@@ -233,7 +250,7 @@
   const ISLANDS = [
     { id: 'air', name: 'Vallée de l\'Air et de l\'Eau', short: 'Air et Eau', emoji: '💧', color: '#3fb5ff', land: '#8fe08a', bossTime: 60, easyNames: true,
       about: 'Hydrogène, oxygène, azote : l\'eau qu\'on boit et l\'air qu\'on respire.',
-      stages: { atom: ['p1', 'p2', 'p3', 'p4'], mol: ['a3', 'a6', 'b3', 'b6', 'c3'], reac: ['a2', 'a7', 'b4'] } },
+      stages: { meet: ['r1', 'r2', 'r3', 'r4'], atom: ['p1', 'p2', 'p3', 'p4'], mol: ['a3', 'a6', 'b3', 'b6', 'c3'], reac: ['a2', 'a7', 'b4'] } },
     { id: 'carbone', name: 'Le Camp du Carbone', short: 'Carbone', emoji: '🔥', color: '#ff7a3d', land: '#9fcf86', bossTime: 150, after: 'air-mol',
       about: 'Le bois qui brûle, le charbon, le diamant et les chaînes de carbone.',
       stages: { atom: ['p5', 'p6', 'p7'], mol: ['a9', 'b9', 'c9', 'c6', 'z3', 'z1'], reac: ['a1', 'a10', 'c7', 'c4', 'c10'] } },
@@ -247,7 +264,7 @@
       about: 'Les plantes, la respiration, le pain… et tes os.',
       stages: { atom: ['p15', 'p16', 'p17'], reac: ['c2', 'c5', 'c8'], ion: ['x8'] } },
   ];
-  const STAGES = { atom: ['⚛️', 'Les atomes'], mol: ['🔧', 'Les molécules'], reac: ['⚗️', 'Les réactions'], ion: ['⚡', 'Expert · les ions'] };
+  const STAGES = { meet: ['👋', 'Faisons connaissance'], atom: ['⚛️', 'Les atomes'], mol: ['🔧', 'Les molécules'], reac: ['⚗️', 'Les réactions'], ion: ['⚡', 'Expert · les ions'] };
 
   const LEVELS = [], used = new Set();
   ISLANDS.forEach(isl => {

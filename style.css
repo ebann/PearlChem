@@ -1511,3 +1511,31 @@ html[data-vt="next"]::view-transition-new(root) { animation-name: vtNextNew; ani
   .tuto-pearl::before { left: 11px; } .tuto-pearl::after { right: 11px; }
   .tuto-pearl i { top: 23px; }
 }
+
+/* « Faisons connaissance » : reconnaître les perles */
+.meet { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 6px 0 10px; }
+.meet-card { display: flex; flex-direction: column; align-items: center; gap: 4px; background: #fff; border-radius: 28px; padding: 16px 30px 14px; box-shadow: var(--shadow); animation: dcIn .6s cubic-bezier(.3, 1.6, .5, 1); }
+.meet-card .big-bead { width: 130px; height: 130px; animation: logoBob 2.4s ease-in-out infinite; filter: drop-shadow(0 8px 10px rgba(60, 30, 100, .25)); }
+.meet-name { font-size: 30px; font-weight: 700; color: var(--violet); }
+.meet-id { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; font-size: 15px; }
+.meet-id span { background: #f6f1ff; border-radius: 99px; padding: 4px 12px; }
+.meet-card.mystery .meet-name { color: var(--ink2); letter-spacing: 4px; }
+.meet-card small { color: var(--ink2); font-size: 14px; }
+.meet .atom-goal { font-size: 19px; }
+.meet-choices { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.meet-choices .achoice { font-size: 19px; padding: 12px 22px; }
+.bead-choice { width: 92px; height: 92px; padding: 6px !important; border-radius: 50%; }
+.bead-choice .big-bead { width: 100%; height: 100%; }
+.bead-choice:hover .big-bead { transform: scale(1.08); }
+.bead-choice.out, .bead-choice.wrong { opacity: .35; }
+.meet-win svg { width: 30px; height: 30px; vertical-align: middle; }
+@media (max-width: 600px) {
+  .meet-card { padding: 12px 20px; }
+  .meet-card .big-bead { width: 96px; height: 96px; }
+  .meet-name { font-size: 24px; }
+  .bead-choice { width: 74px; height: 74px; }
+}
+
+.atomlab:has(> .meet) { display: flex; justify-content: center; }
+.meet { width: 100%; }
+.debug-btn { outline: 2px dashed #ff6fb5; outline-offset: 2px; border-radius: 50%; }
