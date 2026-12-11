@@ -518,7 +518,13 @@
         <g transform="translate(-14 -74)"><circle cx="-14" r="13" fill="#fff"/><circle cx="2" cy="-7" r="16" fill="#fff"/><circle cx="18" r="12" fill="#fff"/><rect x="-14" width="32" height="10" fill="#fff"/></g>
         ${[-24, -12, 0].map((x, k) => `<circle cx="${x}" cy="-60" r="2.4" fill="#4fb0ff">${loop('cy', '-60;-20', 1.2, k * .4)}${loop('opacity', '1;0', 1.2, k * .4)}</circle>`).join('')}
       </g>`,
-    carbone: () => `<g transform="translate(-58 6)">${tree(0, 0, .95, .3)}</g><g transform="translate(-34 -34)">${tree(0, 0, .75, 1.1)}</g>
+    carbone: () => `<g transform="translate(-52 2)">
+        <path d="M-30 24 H34" stroke="#7a5a3c" stroke-width="3"/>${[-24, -12, 0, 12, 24].map(x => `<rect x="${x - 2}" y="22" width="4" height="6" fill="#7a5a3c"/>`).join('')}
+        <g><animateTransform attributeName="transform" type="translate" values="-6 0;6 0;-6 0" dur="4s" repeatCount="indefinite"/>
+          <circle cx="-9" cy="-6" r="7" fill="#2f2f3d"/><circle cx="2" cy="-9" r="8" fill="#3b3b4f"/><circle cx="12" cy="-5" r="6" fill="#2f2f3d"/><circle cx="0" cy="-12" r="2" fill="#7a7a92"/>
+          <path d="M-20 -4 H22 L16 16 H-14Z" fill="#7f8fb0" stroke="#5c6178" stroke-width="2"/><path d="M-12 4 H14" stroke="#5c6178" stroke-width="2"/>
+          <circle cx="-8" cy="18" r="5" fill="#4a4f63"/><circle cx="10" cy="18" r="5" fill="#4a4f63"/><circle cx="-8" cy="18" r="1.6" fill="#c9c3dc"/><circle cx="10" cy="18" r="1.6" fill="#c9c3dc"/></g>
+      </g>
       <g transform="translate(6 22)">
         <rect x="-26" y="-6" width="52" height="11" rx="5" fill="#8a5a3c" transform="rotate(14)"/><rect x="-26" y="-6" width="52" height="11" rx="5" fill="#a06c3f" transform="rotate(-14)"/>
         <path d="M-16 -4 C-20 -24 -6 -30 0 -48 C6 -30 20 -24 16 -4Z" fill="#ff7a3d">${loop('d', 'M-16 -4 C-20 -24 -6 -30 0 -48 C6 -30 20 -24 16 -4Z;M-16 -4 C-22 -22 -4 -34 2 -52 C8 -30 22 -24 16 -4Z;M-16 -4 C-20 -24 -6 -30 0 -48 C6 -30 20 -24 16 -4Z', .6)}</path>
@@ -571,7 +577,14 @@
         <path d="M0 -20 L14 4 H-14Z" fill="#ffd23f" stroke="#2f2f3d" stroke-width="2.5" stroke-linejoin="round"/><rect x="-1.5" y="-11" width="3" height="8" rx="1" fill="#2f2f3d"/><circle cy="0" r="1.8" fill="#2f2f3d"/></g></g>
       <rect x="12" y="-34" width="10" height="10" fill="#fff" stroke="#d9d0ec" transform="rotate(12 17 -29)"/><rect x="26" y="-26" width="7" height="7" fill="#fff" stroke="#d9d0ec" transform="rotate(-10 29 -22)"/>${sparkle(20, -40, .5, '#fff')}`;
     },
-    vivant: () => `${tree(-48, 14, 1.2, 0)}${tree(0, -12, 1.45, .7)}${tree(48, 20, 1.1, 1.4)}
+    vivant: () => `${tree(4, -18, 1.1, .7)}
+      <g font-size="36" text-anchor="middle">
+        <g transform="translate(-48 28)"><text>🐰<animateTransform attributeName="transform" type="translate" values="0 0;0 -12;0 0;0 0" keyTimes="0;.2;.4;1" dur="1.6s" repeatCount="indefinite"/></text></g>
+        <g transform="translate(50 30)"><text>🐄</text></g>
+        <g><animateTransform attributeName="transform" type="translate" values="-30 52;24 52;-30 52" dur="10s" repeatCount="indefinite"/><text font-size="26">🦔</text></g>
+        <g transform="translate(-44 -16)"><text font-size="28">🐿️<animateTransform attributeName="transform" type="rotate" values="-8;8;-8" dur="1.2s" repeatCount="indefinite"/></text></g>
+        <g><animateTransform attributeName="transform" type="translate" values="40 -40;60 -60;30 -64;40 -40" dur="5s" repeatCount="indefinite"/><text font-size="20">🐝</text></g>
+      </g>
       ${[[-70, 30, '#ff6fb5'], [-20, 40, '#ffd23f'], [20, 44, '#ff6fb5'], [70, 34, '#fff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4" fill="${c}"/><circle cx="${x}" cy="${y}" r="1.6" fill="#ffd23f"/>`).join('')}
       <g><animateTransform attributeName="transform" type="translate" values="-50 -40;20 -76;60 -30;-50 -40" dur="9s" repeatCount="indefinite"/>
         <path d="M0 0 C-9 -11 -13 3 0 0 C9 -11 13 3 0 0" fill="#ff8fd0">${loop('d', 'M0 0 C-9 -11 -13 3 0 0 C9 -11 13 3 0 0;M0 0 C-3 -11 -5 3 0 0 C3 -11 5 3 0 0;M0 0 C-9 -11 -13 3 0 0 C9 -11 13 3 0 0', .4)}</path></g>`,
@@ -698,7 +711,7 @@
     carbone: ['🌲', '🔥', '🪵', '💎', '✏️', '🍂', '🌰', '🦔'],
     metaux: ['⚙️', '🔩', '🧲', '🪙', '⛓️', '🔧', '🔥', '🛠️'],
     acides: ['🫧', '⚠️', '🧪', '🧂', '💨', '🍋', '🪵', '⚗️'],
-    vivant: ['🌻', '🍄', '🐞', '🌳', '🦋', '🐝', '🌱', '🐿️'],
+    vivant: ['🐰', '🌻', '🐞', '🦔', '🦋', '🐸', '🐿️', '🐦'],
   };
   let hopFrom = null;      // la question qu'on vient de réussir : la perle sautera de là jusqu'à la suivante
   function stoneHTML(li, qi, k, nxt) {
