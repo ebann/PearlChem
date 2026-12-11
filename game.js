@@ -916,7 +916,7 @@
     } else if (isAtom && (q.mode === 'build' || q.mode === 'ion') && state.tier >= 3) {
       say('À toi ! Lis bien l\'objectif et cherche l\'atome dans le tableau périodique 🔎');
     } else if (isAtom) {
-      say(q.clue + (q.mode === 'build' || q.mode === 'ion' ? ' Utilise les boutons <b>+</b> et <b>−</b>, puis <b>✓</b>.' : ' Touche la bonne réponse.'));
+      say(q.clue + (q.mode === 'build' || q.mode === 'ion' ? ' Utilise les boutons <b>+</b> et <b>−</b>, puis <b>✓</b>.' : ' Choisis ta réponse, puis <b>✓</b>.'));
     } else if (q.tuto === 1) {
       say('Ta première équation ! 👋 <b>Clique sur un dessin</b> pour voir ses perles, puis utilise <b>+</b> et <b>−</b> pour avoir <b>autant de perles de chaque couleur</b> à gauche et à droite.');
     } else if (q.tuto === 2) {
@@ -941,6 +941,7 @@
     if (boss) startBoss(level.bossTime);
     fitScreen();
     $('#hint-btn').classList.remove('call');
+    $('#check-btn').classList.remove('ready');
     clearTimeout(idleT);
     idleT = setTimeout(() => { if (state && state.q === q && !$('#screen-game').hidden) $('#hint-btn').classList.add('call'); }, 60000);
     const kind = tutoKind();
@@ -995,19 +996,22 @@
     ],
     'atom-meet': [
       ['#atomlab .atom-choices', 'Voici des <b>perles-atomes</b>. Chaque sorte d\'atome a sa <b>couleur</b> et son <b>symbole</b> : 1 ou 2 lettres.'],
-      ['#atomlab .atom-goal', 'Lis bien la question, puis touche la bonne perle !'],
+      ['#atomlab .atom-goal', 'Lis bien la question, puis touche la perle que tu choisis.'],
       T_HELP,
+      ['#check-btn', 'Touche <b>✓</b> pour valider ta réponse !'],
     ],
     'atom-who': [
       ['#atomlab .atom-stage', 'Qui suis-je ? Compte les <b>protons</b> (les perles avec un +) dans mon noyau.'],
       ['#atomlab .ptable', 'Cherche ce <b>numéro</b> dans le tableau : c\'est mon nom !'],
-      ['#atomlab .atom-choices', 'Puis touche la bonne réponse.'],
+      ['#atomlab .atom-choices', 'Puis choisis la bonne réponse.'],
       T_HELP,
+      ['#check-btn', 'Touche <b>✓</b> pour valider !'],
     ],
     'atom-hands': [
       ['#atomlab .atom-stage', 'Regarde mon <b>dernier anneau</b> : les petits ronds en pointillés sont des <b>places vides</b>.'],
       ['#atomlab .atom-choices', 'Chaque place vide est une <b>main</b> pour m\'accrocher aux autres. Combien en ai-je ?'],
       T_HELP,
+      ['#check-btn', 'Touche <b>✓</b> pour valider !'],
     ],
   };
   function tutorial(kind) {
@@ -1532,7 +1536,7 @@
       <div class="atom-choices meet-choices">${q.choices.map(c => byName
         ? `<button class="btn achoice" data-c="${c}">${ELEMENTS[c].name}</button>`
         : `<button class="btn achoice bead-choice" data-c="${c}" aria-label="${letters ? 'Perle ' + c : 'Une perle'}">${bigBead(c, letters)}</button>`).join('')}</div></div>`;
-    $$('.achoice', lab).forEach(b => b.addEventListener('click', () => answerAtom(b)));
+    $$('.achoice', lab).forEach(b => b.addEventListener('click', () => pickAnswer(b)));
     $('#game-legend').innerHTML = '';
   }
 
@@ -1573,7 +1577,7 @@
       ${choice ? `<div class="atom-choices">${q.choices.map(c => `<button class="btn achoice" data-c="${c}">${q.mode === 'who' ? `${zName(zOf(c))} <small>(${c})</small>` : `${c} main${c > 1 ? 's' : ''}`}</button>`).join('')}</div>` : ''}
       ${ptableHTML()}`;
     $$('.pbtn', lab).forEach(b => b.addEventListener('click', () => changePart(b.closest('.prow').dataset.part, +b.dataset.d)));
-    $$('.achoice', lab).forEach(b => b.addEventListener('click', () => answerAtom(b)));
+    $$('.achoice', lab).forEach(b => b.addEventListener('click', () => pickAnswer(b)));
     $$('.fz', lab).forEach(f => f.addEventListener('click', () => {
       Sound.init(); Sound.pop(2);
       const z = +f.dataset.z;
@@ -1604,6 +1608,17 @@
     refreshAtom();
   }
 
+  // on choisit une réponse (elle s'allume), puis ✓ valide ; retoucher la même réponse valide aussi
+  function pickAnswer(btn) {
+    if (state.busy || btn.disabled) return;
+    Sound.init();
+    if (btn.classList.contains('picked')) { btn.classList.remove('picked'); answerAtom(btn); return; }
+    $$('#atomlab .achoice.picked').forEach(b => b.classList.remove('picked'));
+    btn.classList.add('picked');
+    Sound.pop(3);
+    $('#check-btn').classList.add('ready');
+  }
+
   function answerAtom(btn) {
     if (state.busy || btn.disabled) return;
     Sound.init();
@@ -1623,7 +1638,13 @@
 
   function checkAtom() {
     const q = state.q, a = state.atom, t = state.target;
-    if (q.mode === 'who' || q.mode === 'hands' || q.mode === 'meet') { say('Touche la bonne réponse en dessous 👇', 'oh'); return; }
+    if (q.mode === 'who' || q.mode === 'hands' || q.mode === 'meet') {
+      const p = $('#atomlab .achoice.picked');
+      if (!p) { Sound.nope(); say('Choisis d\'abord une réponse en dessous 👇, puis touche <b>✓</b>.', 'oh'); return; }
+      p.classList.remove('picked'); $('#check-btn').classList.remove('ready');
+      answerAtom(p);
+      return;
+    }
     if (a.p === t.p && a.n === t.n && a.e === t.e) { win(); return; }
     state.wrong++;
     Sound.error();

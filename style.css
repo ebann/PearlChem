@@ -1557,3 +1557,12 @@ html[data-vt="next"]::view-transition-new(root) { animation-name: vtNextNew; ani
 .meet-choices { gap: 22px; margin: 10px 0; }
 .bead-choice { width: 120px; height: 120px; }
 @media (max-width: 600px) { .meet .atom-goal { font-size: 18px; } .bead-choice { width: 88px; height: 88px; } .meet-choices { gap: 12px; } }
+
+/* réponses à choisir : on sélectionne, puis ✓ */
+.big-bead { overflow: visible; }
+.big-bead .bead, .big-bead .bead:hover { transform: none !important; transition: none; }
+.bead-choice:hover .big-bead { transform: none; }
+.achoice.picked { box-shadow: 0 0 0 4px #fff, 0 0 0 8px var(--pink), var(--shadow); transform: translateY(-4px) scale(1.06); }
+.achoice:not(.bead-choice).picked { background: #ffe3f1; }
+.check-btn.ready { animation: readyPulse 1.2s ease-in-out infinite; }
+@keyframes readyPulse { 50% { transform: scale(1.08); box-shadow: 0 0 0 8px rgba(139, 92, 246, .25); } }
