@@ -529,16 +529,48 @@
       <g transform="translate(52 -22)"><path d="M-10 -4 L-5 -11 L5 -11 L10 -4 L0 9Z" fill="#c6f4ff" stroke="#7fdcff" stroke-width="1.5"/><path d="M-10 -4 H10 M-5 -11 L0 -4 L5 -11 M0 -4 V9" stroke="#7fdcff" stroke-width="1" fill="none"/></g>
       ${sparkle(64, -32, .2, '#fff')}${sparkle(40, -30, 1.1, '#fff')}
       <g transform="translate(-24 40) rotate(-20)"><rect x="-22" y="-4" width="36" height="8" fill="#ffd23f"/><rect x="14" y="-4" width="6" height="8" fill="#ff8fc0"/><path d="M-22 -4 L-30 0 L-22 4Z" fill="#f3d2a2"/><path d="M-27 -1.5 L-30 0 L-27 1.5Z" fill="#3b3b4f"/></g>`,
-    metaux: () => `<path d="M-72 30 L-32 -50 L8 30Z" fill="#8f8aa3"/><path d="M-43 -28 L-32 -50 L-21 -28 Q-32 -23 -43 -28Z" fill="#fff"/>
-      <path d="M-12 30 L24 -32 L60 30Z" fill="#a49dba"/><path d="M15 -16 L24 -32 L33 -16 Q24 -11 15 -16Z" fill="#fff"/>
-      <g transform="translate(58 30)"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite"/>
-        ${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<rect x="-3.5" y="-17" width="7" height="8" rx="1" fill="#c4932c" transform="rotate(${k * 45})"/>`).join('')}
-        <circle r="12" fill="#ffd23f" stroke="#c4932c" stroke-width="2"/><circle r="4" fill="#c4932c"/></g></g>
-      <circle cx="-44" cy="40" r="7" fill="#f08a4b"/><circle cx="-30" cy="44" r="5" fill="#d5dde8"/>${sparkle(-50, 30, 0)}${sparkle(-24, 36, .8, '#fff')}${sparkle(10, 40, .4)}`,
-    acides: () => `<ellipse cx="-10" cy="12" rx="52" ry="24" fill="#d8f87a"/><ellipse cx="-10" cy="12" rx="42" ry="16" fill="#a6e24a"/>
-      ${[-36, -14, 8, 22].map((x, k) => `<circle cx="${x}" cy="10" r="${4 + k % 2 * 2}" fill="rgba(255,255,255,.45)" stroke="#fff" stroke-width="1.5" opacity="0">${loop('cy', '12;-62', 2.6, k * .6)}${loop('opacity', '1;0', 2.6, k * .6)}</circle>`).join('')}
-      ${[46, 56, 64].map((x, k) => `<g transform="translate(${x} 30)"><g><animateTransform attributeName="transform" type="rotate" values="-5;5;-5" dur="3s" begin="${k * .5}s" repeatCount="indefinite"/><line y2="-36" stroke="#4c8a2a" stroke-width="2.5"/><rect x="-3" y="-40" width="6" height="14" rx="3" fill="#8a5a3c"/></g></g>`).join('')}
-      <rect x="-74" y="-34" width="14" height="14" fill="#fff" stroke="#d9d0ec" transform="rotate(12 -67 -27)"/><rect x="-58" y="-24" width="11" height="11" fill="#fff" stroke="#d9d0ec" transform="rotate(-10 -52 -18)"/>${sparkle(-64, -40, .5, '#fff')}`,
+    metaux: () => `
+      <g transform="translate(-50 2)">
+        ${[0, 1, 2].map(k => `<circle cx="16" cy="-50" r="6" fill="#cfd3e0" opacity="0">${loop('cy', '-50;-100', 3.2, k * 1.05)}${loop('r', '5;15', 3.2, k * 1.05)}${loop('opacity', '.85;0', 3.2, k * 1.05)}</circle>`).join('')}
+        <rect x="11" y="-50" width="10" height="34" fill="#5c6178"/><rect x="11" y="-44" width="10" height="4" fill="#ff7a3d"/>
+        <rect x="-22" y="-14" width="50" height="40" fill="#8a8fa8"/>
+        <path d="M-22 -14 V-28 L-9 -14 V-28 L4 -14 V-28 L17 -14 V-28 L28 -14Z" fill="#6f7590"/>
+        <rect x="-15" y="-4" width="10" height="10" rx="2" fill="#ffb347">${loop('fill', '#ffb347;#ff7a3d;#ffd23f;#ffb347', 1.2)}</rect>
+        <rect x="3" y="-4" width="10" height="10" rx="2" fill="#ffd23f">${loop('fill', '#ffd23f;#ffb347;#ff7a3d;#ffd23f', 1.4)}</rect>
+        <path d="M-4 26 V12 Q3 6 10 12 V26Z" fill="#4a4f63"/>
+      </g>
+      <g transform="translate(46 -26)"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite"/>
+        ${[...Array(8)].map((_, k) => `<rect x="-3" y="-18" width="6" height="7" rx="1" fill="#c4932c" transform="rotate(${k * 45})"/>`).join('')}
+        <circle r="13" fill="#ffd23f" stroke="#c4932c" stroke-width="2"/><circle r="4" fill="#c4932c"/></g></g>
+      <g transform="translate(66 -6)"><g><animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="3.7s" repeatCount="indefinite"/>
+        ${[...Array(6)].map((_, k) => `<rect x="-3" y="-13" width="6" height="7" rx="1" fill="#8f97ab" transform="rotate(${k * 60})"/>`).join('')}
+        <circle r="8" fill="#d5dde8" stroke="#8f97ab" stroke-width="2"/><circle r="3" fill="#8f97ab"/></g></g>
+      <g transform="translate(24 28)">
+        <path d="M-16 -8 H14 Q14 -2 6 -1 V4 H12 V8 H-10 V4 H-4 V-1 Q-14 -2 -22 -8Z" fill="#4a4f63"/>
+        <rect x="-8" y="-11" width="12" height="4" rx="1" fill="#ff7a3d">${loop('fill', '#ff7a3d;#ffd23f;#ff7a3d', 1)}</rect>
+        <g transform="translate(18 -14)"><g><animateTransform attributeName="transform" type="rotate" values="-55;0;-55" keyTimes="0;.3;1" dur="1s" repeatCount="indefinite"/>
+          <rect x="-26" y="-2" width="24" height="4" rx="2" fill="#a06c3f"/><rect x="-32" y="-7" width="10" height="14" rx="2" fill="#7f8fb0"/></g></g>
+        ${[[-14, -20], [-4, -24], [6, -18], [-20, -12]].map(([x, y], k) => `<circle cx="-2" cy="-11" r="1.8" fill="#ffd23f" opacity="0">${loop('cx', `-2;${x}`, 1, .3 + k * .02)}${loop('cy', `-11;${y}`, 1, .3 + k * .02)}${loop('opacity', '1;0;0', 1, .3 + k * .02)}</circle>`).join('')}
+      </g>
+      <g transform="translate(-6 40)">
+        <path d="M-30 0 L-26 -7 H-12 L-8 0Z" fill="#ffd23f" stroke="#c4932c"/><path d="M-8 0 L-4 -7 H10 L14 0Z" fill="#d5dde8" stroke="#8f97ab"/>
+        <path d="M-19 -7 L-15 -14 H-1 L3 -7Z" fill="#e0703a" stroke="#a84a1f"/>
+      </g>
+      ${sparkle(-62, 36, .3, '#fff')}${sparkle(40, -48, 1, '#ffd23f')}${sparkle(-8, 22, .7, '#fff')}`,
+    acides: () => {
+      const deadTree = (x, y, s, f = 1) => `<g transform="translate(${x} ${y}) scale(${s * f} ${s})" stroke="#7d6f62" stroke-linecap="round" fill="none">
+        <path d="M0 0 V-34" stroke-width="5"/><path d="M0 -14 L-12 -24 L-16 -34 M-12 -24 L-20 -24" stroke-width="3"/><path d="M0 -22 L10 -32 L12 -42 M10 -32 L18 -34" stroke-width="3"/><path d="M0 -34 L-4 -44" stroke-width="2.5"/></g>`;
+      const vent = (x, y, b) => `<g transform="translate(${x} ${y})"><path d="M-9 4 L-4 -4 H4 L9 4Z" fill="#9b958a"/><ellipse cy="-4" rx="4" ry="1.6" fill="#5c574f"/>
+        ${[0, 1].map(k => `<circle cy="-6" r="4" fill="#f4f0b8" opacity="0">${loop('cy', '-6;-46', 2.6, b + k * 1.3)}${loop('r', '3;11', 2.6, b + k * 1.3)}${loop('opacity', '.9;0', 2.6, b + k * 1.3)}</circle>`).join('')}</g>`;
+      return `<ellipse cx="-6" cy="14" rx="48" ry="22" fill="#e6f7a0"/><ellipse cx="-6" cy="14" rx="39" ry="15" fill="#b6ef3a"/><ellipse cx="-16" cy="10" rx="12" ry="4" fill="#fff" opacity=".35"/>
+      ${[-30, -12, 6, 20].map((x, k) => `<circle cx="${x}" cy="12" r="${3 + k % 2 * 2}" fill="rgba(255,255,255,.5)" stroke="#fff" stroke-width="1.5" opacity="0">${loop('cy', '14;-50', 2.6, k * .6)}${loop('opacity', '1;0', 2.6, k * .6)}</circle>`).join('')}
+      ${deadTree(-62, 30, 1)}${deadTree(60, 34, .8, -1)}
+      ${vent(46, 2, 0)}${vent(66, 16, 1.1)}
+      <g transform="translate(-44 -14)"><rect x="-1.5" y="0" width="3" height="26" fill="#7d6f62"/>
+        <g><animateTransform attributeName="transform" type="rotate" values="-4;4;-4" dur="3s" repeatCount="indefinite"/>
+        <path d="M0 -20 L14 4 H-14Z" fill="#ffd23f" stroke="#2f2f3d" stroke-width="2.5" stroke-linejoin="round"/><rect x="-1.5" y="-11" width="3" height="8" rx="1" fill="#2f2f3d"/><circle cy="0" r="1.8" fill="#2f2f3d"/></g></g>
+      <rect x="12" y="-34" width="10" height="10" fill="#fff" stroke="#d9d0ec" transform="rotate(12 17 -29)"/><rect x="26" y="-26" width="7" height="7" fill="#fff" stroke="#d9d0ec" transform="rotate(-10 29 -22)"/>${sparkle(20, -40, .5, '#fff')}`;
+    },
     vivant: () => `${tree(-48, 14, 1.2, 0)}${tree(0, -12, 1.45, .7)}${tree(48, 20, 1.1, 1.4)}
       ${[[-70, 30, '#ff6fb5'], [-20, 40, '#ffd23f'], [20, 44, '#ff6fb5'], [70, 34, '#fff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4" fill="${c}"/><circle cx="${x}" cy="${y}" r="1.6" fill="#ffd23f"/>`).join('')}
       <g><animateTransform attributeName="transform" type="translate" values="-50 -40;20 -76;60 -30;-50 -40" dur="9s" repeatCount="indefinite"/>
@@ -664,8 +696,8 @@
   const PATH_DECO = {
     air: ['🌳', '🌸', '💧', '🐦', '🌷', '☁️', '🦆', '🌼'],
     carbone: ['🌲', '🔥', '🪵', '💎', '✏️', '🍂', '🌰', '🦔'],
-    metaux: ['⛏️', '🪨', '⚙️', '💎', '🔩', '🐐', '🏔️', '🧲'],
-    acides: ['🫧', '🍋', '🐸', '🌾', '🧂', '🦆', '🐌', '🪷'],
+    metaux: ['⚙️', '🔩', '🧲', '🪙', '⛓️', '🔧', '🔥', '🛠️'],
+    acides: ['🫧', '⚠️', '🧪', '🧂', '💨', '🍋', '🪵', '⚗️'],
     vivant: ['🌻', '🍄', '🐞', '🌳', '🦋', '🐝', '🌱', '🐿️'],
   };
   let hopFrom = null;      // la question qu'on vient de réussir : la perle sautera de là jusqu'à la suivante
