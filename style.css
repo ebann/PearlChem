@@ -1539,3 +1539,16 @@ html[data-vt="next"]::view-transition-new(root) { animation-name: vtNextNew; ani
 .atomlab:has(> .meet) { display: flex; justify-content: center; }
 .meet { width: 100%; }
 .debug-btn { outline: 2px dashed #ff6fb5; outline-offset: 2px; border-radius: 50%; }
+
+/* Pearlie se présente */
+.wel-talk { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 4px 0 6px; }
+.wel-talk p { position: relative; margin: 6px 0 0; background: #f6f1ff; border-radius: 18px; padding: 12px 16px; font-size: 18px; line-height: 1.35; min-height: 3.2em; text-align: center; max-width: 380px; }
+.wel-talk p::before { content: ''; position: absolute; top: -9px; left: 50%; margin-left: -9px; border: 9px solid transparent; border-top: 0; border-bottom-color: #f6f1ff; }
+.wel-talk p.pop { animation: dcIn .4s cubic-bezier(.3, 1.6, .5, 1); }
+.wel-dots { display: flex; gap: 6px; }
+.wel-dots i { width: 8px; height: 8px; border-radius: 50%; background: #e3d9f5; }
+.wel-dots i.on { background: var(--pink); transform: scale(1.3); }
+.wel-next { width: 64px; height: 52px; border-radius: 99px; padding: 0; font-size: 24px; }
+.wel-mascot svg.hop { animation: pearlieHop .5s cubic-bezier(.3, 1.6, .5, 1), logoBob 2s ease-in-out .5s infinite; }
+@keyframes pearlieHop { 40% { transform: translateY(-14px) scale(1.06, .94); } }
+@media (max-width: 600px) { .wel-talk p { font-size: 16px; } }

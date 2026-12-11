@@ -2387,12 +2387,15 @@
     $('#reset-cancel-btn').addEventListener('click', () => { Sound.click(); resetModal.hidden = true; });
     resetModal.addEventListener('click', e => { if (e.target === resetModal) resetModal.hidden = true; });
     $('#reset-confirm-btn').addEventListener('click', () => {
-      save.stars = {}; save.crowns = {}; save.collection = {}; save.atoms = {}; save.open = {};
+      // on oublie tout (même le prénom) : au rechargement, Pearlie se présente à nouveau
+      const muted = save.muted;
+      Object.keys(save).forEach(k => delete save[k]);
+      Object.assign(save, blank(), { muted });
       persist();
       resetModal.hidden = true;
       Sound.unpop();
-      goHome();
       FX.burst(innerWidth / 2, innerHeight / 3, { n: 40, speed: 9, colors: Object.values(ELEMENTS).map(e => e.color), shapes: ['bead'] });
+      setTimeout(() => location.reload(), 600);
     });
 
     let resizeT;
@@ -2446,8 +2449,36 @@
       $$('#wel-old .wel-choice').forEach(x => x.hidden = true);
       go.disabled = false;
       input.value = save.name || '';
+      // la 1re fois, Pearlie se présente avant de demander le prénom
+      const ask = [$('.wel-label', m), input, $('.modal-actions', m)], talk = $('#wel-talk');
+      const LINES = [
+        'Coucou ! Moi, c\'est <b>Pearlie</b>, une perle un peu magique ✨',
+        'Tout ce qui t\'entoure (l\'eau, l\'air, et même toi !) est fait de minuscules perles : les <b>atomes</b>.',
+        'Ensemble, on va explorer l\'<b>archipel</b>, fabriquer des molécules et réussir des réactions de chimie 🧪'];
+      const showAsk = () => {
+        talk.hidden = true; ask.forEach(e => e.hidden = false);
+        $('#wel-title').textContent = rename ? 'Ton prénom ✏️' : 'Enchantée ! 💖';
+        if (!phone.matches) setTimeout(() => input.focus(), 350);
+      };
+      if (rename) showAsk();
+      else {
+        let k = 0;
+        ask.forEach(e => e.hidden = true);
+        $('#wel-title').textContent = 'Bienvenue ! 👋';
+        talk.hidden = false;
+        const line = () => {
+          const p = $('#wel-line');
+          p.innerHTML = LINES[k];
+          p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
+          const mas = $('#wel-mascot svg'); if (mas) { mas.classList.remove('hop'); void mas.offsetWidth; mas.classList.add('hop'); }
+          $('#wel-dots').innerHTML = LINES.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('');
+          Sound.pop(2 + k);
+        };
+        $('#wel-next').onclick = () => { Sound.init(); if (++k < LINES.length) line(); else { showAsk(); $('#wel-old').hidden = !old; } };
+        line();
+      }
+      if (!rename) $('#wel-old').hidden = true;
       m.hidden = false;
-      if (!phone.matches) setTimeout(() => input.focus(), 350);
       const done = () => {
         if (go.disabled) { shake($('#wel-old')); Sound.nope(); return; }
         Sound.init(); Sound.pop(3);
