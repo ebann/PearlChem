@@ -12,6 +12,8 @@
 </head>
 <body>
   <canvas id="fx"></canvas>
+  <div id="clouds" aria-hidden="true"></div>
+  <div id="discover" class="discover" hidden></div>
   <div id="bg-bubbles" aria-hidden="true"></div>
 
   <header class="topbar">
@@ -20,9 +22,10 @@
       <span class="logo-text">Pearl<b>Chem</b></span>
     </button>
     <div class="topbar-right">
+      <button class="btn player-btn" id="player-btn" title="Mon prénom" aria-label="Mon prénom">🙂 <span id="player-name"></span></button>
       <span class="total-stars" id="total-stars">★ 0</span>
-      <button class="btn coffret-btn" id="coffret-btn">💎 Coffret <small id="coffret-count"></small></button>
-      <button class="icon-btn" id="sound-btn" title="Son">🔊</button>
+      <button class="btn coffret-btn" id="coffret-btn" title="Mon coffret" aria-label="Mon coffret">💎 <small id="coffret-count"></small></button>
+      <button class="icon-btn" id="sound-btn" title="Son" aria-label="Son">🔊</button>
     </div>
   </header>
 
@@ -31,13 +34,13 @@
     <section id="screen-home" class="screen">
       <div id="map-view">
         <div class="map-head">
-          <h1 class="title">L'archipel des <span class="shine-text">Perles</span></h1>
-          <p class="subtitle">Atomes, molécules et réactions : touche une île pour l'explorer !</p>
+          <h1 class="title">Archi<span class="shine-text">Perles</span></h1>
+          <p class="subtitle" id="hello">Atomes, molécules et réactions : touche une région pour l'explorer !</p>
         </div>
         <div class="map" id="map"></div>
         <footer class="foot">
           Fait avec 💖 et beaucoup de perles · Ta progression est sauvegardée sur cet appareil.
-          <div><button class="btn ghost reset-all" id="reset-all-btn">🗑️ Recommencer à zéro</button></div>
+          <div><button class="btn ghost reset-all" id="reset-all-btn" title="Recommencer à zéro" aria-label="Recommencer à zéro">🗑️</button></div>
         </footer>
       </div>
       <div id="island-view" class="island-view" hidden></div>
@@ -48,16 +51,16 @@
     <section id="screen-game" class="screen" hidden>
       <div class="game-head">
       <div class="game-top">
-        <button class="btn ghost" id="back-btn">← <span class="lbl">Île</span></button>
+        <button class="btn ghost" id="back-btn" title="Retour à la région" aria-label="Retour à la région">⬅️</button>
         <div class="level-title">
           <div class="level-label" id="level-label">Niveau 1</div>
           <div class="level-name" id="level-name">…</div>
         </div>
         <div class="tools">
-          <button class="btn tool" id="reveal-btn">🔍 <span class="lbl">Tout révéler</span></button>
-          <button class="btn tool" id="count-btn" aria-pressed="false">🧮 <span class="lbl">Compter les perles</span></button>
-          <button class="btn tool" id="hint-btn">💡 <span class="lbl">Indice</span> <small>(−1★)</small></button>
-          <button class="btn tool" id="reset-btn" title="Recommencer">↺</button>
+          <button class="btn tool" id="reveal-btn" title="Voir toutes les perles" aria-label="Voir toutes les perles">🔍</button>
+          <button class="btn tool" id="count-btn" aria-pressed="false" title="Compter les perles" aria-label="Compter les perles">🧮</button>
+          <button class="btn tool" id="hint-btn" title="Rappel" aria-label="Rappel ou indice">💡<i class="badge" id="hint-badge"></i></button>
+          <button class="btn tool" id="reset-btn" title="Recommencer" aria-label="Recommencer">🔄</button>
         </div>
       </div>
 
@@ -106,7 +109,7 @@
           </svg>
           <div class="bubble" id="bubble">Bonjour !</div>
         </div>
-        <button class="check-btn" id="check-btn"><span>Vérifier ✨</span></button>
+        <button class="check-btn" id="check-btn" title="Vérifier" aria-label="Vérifier"><span>✓</span></button>
       </div>
     </section>
   </main>
@@ -121,9 +124,9 @@
       <div id="win-scene"></div>
       <div class="fact"><b>💡 Le savais-tu ?</b><span id="win-fact"></span></div>
       <div class="modal-actions">
-        <button class="btn ghost" id="replay-btn">↺ Rejouer</button>
-        <button class="btn ghost" id="levels-btn">🏝️ L'île</button>
-        <button class="btn primary" id="next-btn">Niveau suivant ➜</button>
+        <button class="btn ghost" id="replay-btn" title="Rejouer" aria-label="Rejouer">🔄</button>
+        <button class="btn ghost" id="levels-btn" title="Retour à la région" aria-label="Retour à la région">🏝️</button>
+        <button class="btn primary" id="next-btn" title="Question suivante" aria-label="Suivant">➜</button>
       </div>
     </div>
   </div>
@@ -132,10 +135,37 @@
   <div class="modal" id="coffret-modal" hidden>
     <div class="modal-card wide">
       <h2 class="reset-title" id="coffret-title">💎 Mon coffret</h2>
-      <p class="reset-text">Réussis des questions pour collectionner les composés. Clique sur l'un d'eux pour voir sa fiche.</p>
+      <p class="reset-text">Touche une découverte pour voir sa fiche.</p>
       <div class="fiche" id="fiche" hidden></div>
-      <div class="coffret-grid" id="coffret-grid"></div>
-      <div class="modal-actions"><button class="btn primary" id="coffret-close">Fermer</button></div>
+      <div id="coffret-grid"></div>
+      <div class="modal-actions"><button class="btn primary round" id="coffret-close" title="Fermer" aria-label="Fermer">✖</button></div>
+    </div>
+  </div>
+
+  <!-- ====== RAPPEL ====== -->
+  <div class="modal" id="rappel-modal" hidden>
+    <div class="modal-card rappel-card">
+      <div class="rappel-title" id="rappel-title"></div>
+      <ul id="rappel-list"></ul>
+      <div class="modal-actions"><button class="btn primary round" title="Compris" aria-label="Compris">👍</button></div>
+    </div>
+  </div>
+
+  <!-- ====== BIENVENUE ====== -->
+  <div class="modal welcome-modal" id="welcome-modal" hidden>
+    <div class="modal-card welcome">
+      <div class="wel-mascot" id="wel-mascot"></div>
+      <h2 class="reset-title" id="wel-title">Bienvenue ! 👋</h2>
+      <label class="wel-label" for="name-input">Comment tu t'appelles ?</label>
+      <input id="name-input" class="name-input" maxlength="16" autocomplete="off" placeholder="Ton prénom ou ton pseudo">
+      <div class="wel-old" id="wel-old" hidden>
+        <p>Le jeu a été mis à jour, et j'ai retrouvé ta progression : <b id="wel-stars"></b> !</p>
+        <div class="wel-choice">
+          <button class="btn" data-keep="1">💾 Je la garde</button>
+          <button class="btn" data-keep="0">🌱 Je recommence à zéro</button>
+        </div>
+      </div>
+      <div class="modal-actions"><button class="btn primary wel-go" id="wel-go" title="C'est parti" aria-label="C'est parti">🚀</button></div>
     </div>
   </div>
 

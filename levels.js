@@ -139,37 +139,37 @@
   const ATOMS = [
     atom('p1', 'build', 'H', 1, 'Hydrogène', 'Mets <b>1 proton</b> au centre et <b>1 électron</b> qui tourne autour.',
       'L\'hydrogène est l\'atome le plus simple de tous. Environ 9 atomes sur 10 dans l\'Univers sont des hydrogènes !'),
-    atom('p2', 'build', 'O', 16, 'Oxygène 16', 'L\'oxygène est le n°8 de la frise. Sa masse, 16, c\'est protons + neutrons.',
+    atom('p2', 'build', 'O', 16, 'Oxygène 16', 'L\'oxygène est le n°8 du tableau. Sa masse, 16, c\'est protons + neutrons.',
       'Presque tout l\'oxygène que tu respires a 8 protons et 8 neutrons. Il a été fabriqué au cœur des étoiles !'),
-    atom('p3', 'who', 'N', 14, 'L\'atome mystère de l\'air', 'Compte mes protons, puis cherche ce numéro dans la frise.',
+    atom('p3', 'who', 'N', 14, 'L\'atome mystère de l\'air', 'Compte mes protons, puis cherche ce numéro dans le tableau.',
       'L\'azote (n°7) forme presque 4/5 de l\'air. Ses atomes voyagent par deux : N₂.', { choices: ['C', 'N', 'O', 'H'] }),
     atom('p4', 'hands', 'O', 16, 'Les mains de l\'oxygène', 'Mon dernier anneau a 8 places. Combien sont vides ?',
       'Il manque 2 électrons à l\'oxygène : il s\'accroche à ses voisins avec 2 mains. Voilà pourquoi il tient 2 hydrogènes dans H₂O !', { choices: [1, 2, 3, 4] }),
-    atom('p5', 'build', 'C', 12, 'Carbone 12', 'Le carbone est le n°6 de la frise.',
+    atom('p5', 'build', 'C', 12, 'Carbone 12', 'Le carbone est le n°6 du tableau.',
       'Le carbone 12 est la brique de base du vivant : ton corps en contient environ 18 % !'),
     atom('p6', 'hands', 'C', 12, 'Les mains du carbone', 'Compte les places vides sur mon dernier anneau.',
       'Il manque 4 électrons au carbone : 4 mains ! C\'est pour ça qu\'il forme des chaînes et des millions de molécules différentes.', { choices: [1, 2, 3, 4] }),
     atom('p7', 'build', 'C', 14, 'Carbone 14, le jumeau', 'Autant de protons que le carbone 12… mais une masse de 14.',
       'Le carbone 14 est un « jumeau » (un isotope) un peu instable : il disparaît très lentement. En le mesurant, on date des os vieux de milliers d\'années !'),
-    atom('p8', 'build', 'Na', 23, 'Sodium 23', 'Le sodium est le n°11 de la frise.',
+    atom('p8', 'build', 'Na', 23, 'Sodium 23', 'Le sodium est le n°11 du tableau.',
       'Le sodium est un métal si mou qu\'on le coupe au couteau… et il explose au contact de l\'eau !'),
     atom('p9', 'ion', 'Na', 23, 'Le sodium devient Na⁺', 'Le sodium veut devenir l\'ion <b>Na⁺</b> : une charge +1.',
       'Le sodium donne facilement l\'électron solitaire de son dernier anneau. Il devient Na⁺, l\'ion du sel de cuisine.', { charge: 1 }),
-    atom('p10', 'who', 'Al', 27, 'Le métal mystère', 'Compte mes protons, puis cherche ce numéro dans la frise.',
+    atom('p10', 'who', 'Al', 27, 'Le métal mystère', 'Compte mes protons, puis cherche ce numéro dans le tableau.',
       'L\'aluminium (n°13) est le métal le plus abondant sous nos pieds. Léger, il sert à faire des avions et des canettes.', { choices: ['Mg', 'Al', 'Na', 'Si'] }),
     atom('p11', 'ion', 'Mg', 24, 'Le magnésium devient Mg²⁺', 'Le magnésium veut devenir l\'ion <b>Mg²⁺</b> : une charge +2.',
       'En perdant les 2 électrons de son dernier anneau, le magnésium devient Mg²⁺. Il y en a dans les amandes et le chocolat !', { charge: 2 }),
-    atom('p12', 'build', 'Cl', 35, 'Chlore 35', 'Le chlore est le n°17 de la frise.',
+    atom('p12', 'build', 'Cl', 35, 'Chlore 35', 'Le chlore est le n°17 du tableau.',
       'Le chlore pur est un gaz vert toxique… mais accroché au sodium, il donne le sel de cuisine !'),
     atom('p13', 'ion', 'Cl', 35, 'Le chlore devient Cl⁻', 'Le chlore veut devenir l\'ion <b>Cl⁻</b> : une charge −1.',
       'Le chlore attrape l\'électron que le sodium donne : Na⁺ et Cl⁻ s\'attirent et forment les cristaux de sel.', { charge: -1 }),
     atom('p14', 'hands', 'Cl', 35, 'Les mains du chlore', 'Compte les places vides sur mon dernier anneau.',
       'Il ne manque qu\'un électron au chlore : 1 seule main, comme l\'hydrogène. Ensemble, ils forment HCl.', { choices: [1, 2, 3, 4] }),
-    atom('p15', 'build', 'Ca', 40, 'Calcium 40', 'Le calcium est le n°20 de la frise.',
+    atom('p15', 'build', 'Ca', 40, 'Calcium 40', 'Le calcium est le n°20 du tableau.',
       'Ton squelette contient environ 1 kg de calcium !'),
     atom('p16', 'ion', 'Ca', 40, 'Le calcium devient Ca²⁺', 'Le calcium veut devenir l\'ion <b>Ca²⁺</b> : une charge +2.',
       'Dans ton corps, le calcium voyage sous forme d\'ions Ca²⁺ : ils aident tes muscles à se contracter et ton cœur à battre.', { charge: 2 }),
-    atom('p17', 'who', 'P', 31, 'L\'atome mystère des os', 'Compte mes protons, puis cherche ce numéro dans la frise.',
+    atom('p17', 'who', 'P', 31, 'L\'atome mystère des os', 'Compte mes protons, puis cherche ce numéro dans le tableau.',
       'Le phosphore (n°15) est dans ton ADN et dans tes os. Son nom veut dire « qui porte la lumière » : il brille dans le noir !', { choices: ['S', 'Si', 'P', 'Cl'] }),
   ];
 
@@ -206,9 +206,32 @@
   Q.a7.tuto = 2;
   Q.a1.start = [2, 2, 1];
   Q.p1.tuto = 1;
+  Q.p2.note = 'Nouveau : les <b>neutrons</b> ! Le <b>16</b> de « oxygène 16 », c\'est sa <b>masse</b> : le nombre de perles de son noyau, <b>protons + neutrons</b>.';
+
+  // les petites histoires animées qui suivent chaque atome réussi
+  const STORY = {
+    p1: { pics: [['☀️', 'le Soleil'], ['💧', 'l\'eau'], ['🚀', 'les fusées']] },
+    p2: { pics: [['🫁', 'tes poumons'], ['🔥', 'le feu'], ['💧', 'l\'eau']] },
+    p3: { pics: [['💨', '78 % de l\'air'], ['🌱', 'les engrais'], ['🧬', 'ton ADN']] },
+    p4: { pics: [['✋', '2 mains'], ['💧', 'H₂O'], ['🫧', 'O₂']] },
+    p5: { pics: [['✏️', 'la mine'], ['💎', 'le diamant'], ['🌳', 'le bois']] },
+    p6: { pics: [['✋', '4 mains'], ['⛓️', 'des chaînes'], ['🍬', 'le sucre']] },
+    p7: { pics: [['🦴', 'les vieux os'], ['⏳', 'le temps'], ['🦣', 'dater le passé']] },
+    p8: { pics: [['🔪', 'tout mou'], ['💥', 'boum dans l\'eau'], ['🧂', 'le sel']] },
+    p9: { partner: 'Cl', result: ['🧂', 'le sel NaCl'] },
+    p10: { pics: [['✈️', 'les avions'], ['🥫', 'les canettes'], ['🪨', 'le sol']] },
+    p11: { partner: 'O', result: ['🍫', 'chocolat, amandes'] },
+    p12: { pics: [['🏊', 'la piscine'], ['🧂', 'le sel'], ['🟢', 'un gaz vert']] },
+    p13: { partner: 'Na', result: ['🧂', 'le sel NaCl'] },
+    p14: { pics: [['✋', '1 main'], ['🤝', 'H–Cl'], ['😋', 'la digestion']] },
+    p15: { pics: [['🦴', 'tes os'], ['🥛', 'le lait'], ['🐚', 'les coquillages']] },
+    p16: { partner: 'O', result: ['💪', 'tes muscles'] },
+    p17: { pics: [['🦴', 'tes os'], ['🧬', 'ton ADN'], ['✨', 'il brille !']] },
+  };
+  Object.entries(STORY).forEach(([id, s]) => { Q[id].story = s; });
 
   const ISLANDS = [
-    { id: 'air', name: 'Île de l\'Air et de l\'Eau', short: 'Air et Eau', emoji: '💧', color: '#3fb5ff', land: '#8fe08a', bossTime: 60, easyNames: true,
+    { id: 'air', name: 'Vallée de l\'Air et de l\'Eau', short: 'Air et Eau', emoji: '💧', color: '#3fb5ff', land: '#8fe08a', bossTime: 60, easyNames: true,
       about: 'Hydrogène, oxygène, azote : l\'eau qu\'on boit et l\'air qu\'on respire.',
       stages: { atom: ['p1', 'p2', 'p3', 'p4'], mol: ['a3', 'a6', 'b3', 'b6', 'c3'], reac: ['a2', 'a7', 'b4'] } },
     { id: 'carbone', name: 'Volcan du Carbone', short: 'Carbone', emoji: '🌋', color: '#ff7a3d', land: '#b39c8c', bossTime: 150, after: 'air-mol',
