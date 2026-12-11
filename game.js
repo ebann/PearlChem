@@ -510,20 +510,18 @@
 
   // les décors animés de chaque île (dessinés pour un rayon de 100)
   const DECOR = {
-    air: () => `<ellipse cx="-22" cy="16" rx="42" ry="20" fill="#5cc8ff"/><ellipse cx="-32" cy="11" rx="16" ry="5" fill="#d4f5ff">${loop('opacity', '.9;.2;.9', 3)}</ellipse>
-      <path d="M16 6 L44 -50 L72 6Z" fill="#a7b9cf"/><path d="M37 -36 L44 -50 L51 -36 Q44 -31 37 -36Z" fill="#fff"/>
-      <rect x="41" y="-30" width="7" height="38" rx="3" fill="#7fdcff">${loop('fill', '#7fdcff;#d4f5ff;#7fdcff', 1)}</rect>
-      ${tree(-62, -6, .8, 0)}${tree(70, 36, .7, 1)}
+    air: () => `<ellipse cx="0" cy="18" rx="50" ry="22" fill="#5cc8ff"/><ellipse cx="-12" cy="13" rx="18" ry="5" fill="#d4f5ff">${loop('opacity', '.9;.2;.9', 3)}</ellipse>
+      ${tree(-66, 2, .8, 0)}${tree(66, 8, .75, 1)}
       <g><animateTransform attributeName="transform" type="translate" values="-10 0;10 0;-10 0" dur="7s" repeatCount="indefinite"/>
         <g transform="translate(-14 -74)"><circle cx="-14" r="13" fill="#fff"/><circle cx="2" cy="-7" r="16" fill="#fff"/><circle cx="18" r="12" fill="#fff"/><rect x="-14" width="32" height="10" fill="#fff"/></g>
         ${[-24, -12, 0].map((x, k) => `<circle cx="${x}" cy="-60" r="2.4" fill="#4fb0ff">${loop('cy', '-60;-20', 1.2, k * .4)}${loop('opacity', '1;0', 1.2, k * .4)}</circle>`).join('')}
       </g>`,
-    carbone: () => `<g transform="translate(-52 2)">
-        <path d="M-30 24 H34" stroke="#7a5a3c" stroke-width="3"/>${[-24, -12, 0, 12, 24].map(x => `<rect x="${x - 2}" y="22" width="4" height="6" fill="#7a5a3c"/>`).join('')}
-        <g><animateTransform attributeName="transform" type="translate" values="-6 0;6 0;-6 0" dur="4s" repeatCount="indefinite"/>
-          <circle cx="-9" cy="-6" r="7" fill="#2f2f3d"/><circle cx="2" cy="-9" r="8" fill="#3b3b4f"/><circle cx="12" cy="-5" r="6" fill="#2f2f3d"/><circle cx="0" cy="-12" r="2" fill="#7a7a92"/>
-          <path d="M-20 -4 H22 L16 16 H-14Z" fill="#7f8fb0" stroke="#5c6178" stroke-width="2"/><path d="M-12 4 H14" stroke="#5c6178" stroke-width="2"/>
-          <circle cx="-8" cy="18" r="5" fill="#4a4f63"/><circle cx="10" cy="18" r="5" fill="#4a4f63"/><circle cx="-8" cy="18" r="1.6" fill="#c9c3dc"/><circle cx="10" cy="18" r="1.6" fill="#c9c3dc"/></g>
+    carbone: () => `<g transform="translate(-50 4)">
+        <rect x="-15" y="-24" width="30" height="46" rx="13" fill="#3f7bff"/><rect x="-11" y="-20" width="6" height="34" rx="3" fill="#fff" opacity=".35"/>
+        <rect x="-15" y="-2" width="30" height="10" fill="#ffd23f"/><text y="6" text-anchor="middle" font-size="8" font-weight="700" font-family="Fredoka, sans-serif" fill="#3b3b4f">GAZ</text>
+        <rect x="-8" y="-32" width="16" height="9" rx="3" fill="#7f8fb0"/><rect x="-3" y="-38" width="6" height="7" rx="1" fill="#5c6178"/><rect x="2" y="-36" width="9" height="3" rx="1.5" fill="#ff7a3d"/>
+        <rect x="-13" y="20" width="26" height="5" rx="2" fill="#2c5fd6"/>
+        ${sparkle(16, -30, .4, '#fff')}
       </g>
       <g transform="translate(6 22)">
         <rect x="-26" y="-6" width="52" height="11" rx="5" fill="#8a5a3c" transform="rotate(14)"/><rect x="-26" y="-6" width="52" height="11" rx="5" fill="#a06c3f" transform="rotate(-14)"/>
@@ -554,7 +552,7 @@
       <g transform="translate(24 28)">
         <path d="M-16 -8 H14 Q14 -2 6 -1 V4 H12 V8 H-10 V4 H-4 V-1 Q-14 -2 -22 -8Z" fill="#4a4f63"/>
         <rect x="-8" y="-11" width="12" height="4" rx="1" fill="#ff7a3d">${loop('fill', '#ff7a3d;#ffd23f;#ff7a3d', 1)}</rect>
-        <g transform="translate(18 -14)"><g><animateTransform attributeName="transform" type="rotate" values="-55;0;-55" keyTimes="0;.3;1" dur="1s" repeatCount="indefinite"/>
+        <g transform="translate(18 -14)"><g><animateTransform attributeName="transform" type="rotate" values="55;7;55" keyTimes="0;.3;1" dur="1s" repeatCount="indefinite"/>
           <rect x="-26" y="-2" width="24" height="4" rx="2" fill="#a06c3f"/><rect x="-32" y="-7" width="10" height="14" rx="2" fill="#7f8fb0"/></g></g>
         ${[[-14, -20], [-4, -24], [6, -18], [-20, -12]].map(([x, y], k) => `<circle cx="-2" cy="-11" r="1.8" fill="#ffd23f" opacity="0">${loop('cx', `-2;${x}`, 1, .3 + k * .02)}${loop('cy', `-11;${y}`, 1, .3 + k * .02)}${loop('opacity', '1;0;0', 1, .3 + k * .02)}</circle>`).join('')}
       </g>
@@ -570,9 +568,9 @@
         ${[0, 1].map(k => `<circle cy="-6" r="4" fill="#f4f0b8" opacity="0">${loop('cy', '-6;-46', 2.6, b + k * 1.3)}${loop('r', '3;11', 2.6, b + k * 1.3)}${loop('opacity', '.9;0', 2.6, b + k * 1.3)}</circle>`).join('')}</g>`;
       return `<ellipse cx="-6" cy="14" rx="48" ry="22" fill="#e6f7a0"/><ellipse cx="-6" cy="14" rx="39" ry="15" fill="#b6ef3a"/><ellipse cx="-16" cy="10" rx="12" ry="4" fill="#fff" opacity=".35"/>
       ${[-30, -12, 6, 20].map((x, k) => `<circle cx="${x}" cy="12" r="${3 + k % 2 * 2}" fill="rgba(255,255,255,.5)" stroke="#fff" stroke-width="1.5" opacity="0">${loop('cy', '14;-50', 2.6, k * .6)}${loop('opacity', '1;0', 2.6, k * .6)}</circle>`).join('')}
-      ${deadTree(-62, 30, 1)}${deadTree(60, 34, .8, -1)}
-      ${vent(46, 2, 0)}${vent(66, 16, 1.1)}
-      <g transform="translate(-44 -14)"><rect x="-1.5" y="0" width="3" height="26" fill="#7d6f62"/>
+      ${deadTree(-66, 34, 1)}${deadTree(-50, 46, .7, -1)}
+      ${vent(52, 0, 0)}${vent(70, 24, 1.1)}
+      <g transform="translate(-26 -36)"><rect x="-1.5" y="0" width="3" height="26" fill="#7d6f62"/>
         <g><animateTransform attributeName="transform" type="rotate" values="-4;4;-4" dur="3s" repeatCount="indefinite"/>
         <path d="M0 -20 L14 4 H-14Z" fill="#ffd23f" stroke="#2f2f3d" stroke-width="2.5" stroke-linejoin="round"/><rect x="-1.5" y="-11" width="3" height="8" rx="1" fill="#2f2f3d"/><circle cy="0" r="1.8" fill="#2f2f3d"/></g></g>
       <rect x="12" y="-34" width="10" height="10" fill="#fff" stroke="#d9d0ec" transform="rotate(12 17 -29)"/><rect x="26" y="-26" width="7" height="7" fill="#fff" stroke="#d9d0ec" transform="rotate(-10 29 -22)"/>${sparkle(20, -40, .5, '#fff')}`;
@@ -632,7 +630,9 @@
     s += compass(...X.compass) + whale(...X.whale);
     LINKS.forEach(([a, b], k) => {
       const x = (pos[a][0] + pos[b][0]) / 2, y = (pos[a][1] + pos[b][1]) / 2;
-      s += tree(f0(x + (k % 2 ? 22 : -22)), f0(y + 14), .5, k * .4) + tree(f0(x + (k % 2 ? -4 : 6)), f0(y - 10), .42, k * .4 + .5);
+      const free = (tx, ty) => ISLANDS.every(i => Math.hypot(tx - pos[i.id][0], ty - pos[i.id][1]) > R * 1.2);
+      [[x + (k % 2 ? 22 : -22), y + 14, .5, k * .4], [x + (k % 2 ? -4 : 6), y - 10, .42, k * .4 + .5]]
+        .forEach(([tx, ty, sc, b]) => { if (free(tx, ty)) s += tree(f0(tx), f0(ty), sc, b); });
     });
     // les régions
     ISLANDS.forEach((isl, ii) => {
