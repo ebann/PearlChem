@@ -42,7 +42,7 @@
   /* ---------- Niveau 2 ---------- */
   const L2 = [
     eq('b1', 'Le bouclier d\'aluminium', ['Al', 'O2'], ['Al2O3'], [4, 3, 2], { type: 'shield' },
-      'L\'aluminium se couvre tout seul d\'une couche très fine d\'oxyde (Al₂O₃) qui le protège. C\'est pour ça que les canettes ne rouillent pas !'),
+      'L\'aluminium se couvre tout seul d\'une couche très fine d\'oxyde (Al₂O₃) qui le protège. C\'est pour ça que l\'aluminium s\'abîme si peu à l\'air. (Et il ne rouille jamais : la rouille, c\'est seulement le fer !)'),
     eq('b2', 'La rouille', ['Fe', 'O2'], ['Fe2O3'], [4, 3, 2], { type: 'rust' },
       'La rouille, c\'est du fer qui s\'est combiné avec l\'oxygène de l\'air (avec l\'aide de l\'humidité). Lentement… mais sûrement !'),
     build('b3', 'N2', 'Diazote', 'Le gaz le plus présent dans l\'air.',
@@ -58,9 +58,9 @@
       'L\'azote a 3 « mains » : il peut tenir exactement 3 hydrogènes.'),
     eq('b7', 'Le test du géologue', ['CaCO3', 'HCl'], ['CaCl2', 'CO2', 'H2O'], [1, 2, 1, 1, 1], { type: 'rock' },
       'Les géologues versent une goutte d\'acide sur une roche : si elle fait des bulles, c\'est du calcaire (CaCO₃) !'),
-    eq('b8', 'Le détartrant', ['CaCO3', 'CH3COOH'], ['Ca', 'CH3COO', 'CO2', 'H2O'], [1, 2, 1, 2, 1, 1], { type: 'kettle' },
+    eq('b8', 'Le détartrant', ['CaCO3', 'CH3COOH'], ['Ca(CH3COO)2', 'CO2', 'H2O'], [1, 2, 1, 1, 1], { type: 'kettle' },
       'Le vinaigre dissout le calcaire : c\'est pour ça qu\'on l\'utilise pour détartrer les bouilloires et les robinets.'),
-    build('b9', 'CH4', 'Méthane', 'Le gaz de la cuisinière… et des pets de vache !',
+    build('b9', 'CH4', 'Méthane', 'Le gaz de la cuisinière… et des rots de vache !',
       [['C', 0, 0], ['H', 0, -1], ['H', 1, 0], ['H', 0, 1], ['H', -1, 0]], [[0, 1, 1], [0, 2, 1], [0, 3, 1], [0, 4, 1]],
       'Le carbone a 4 « mains » : avec 4 hydrogènes, toutes sont occupées.'),
     eq('b10', 'L\'aluminium dans l\'acide', ['Al', 'HCl'], ['AlCl3', 'H2'], [2, 6, 2, 3], { type: 'fizz', metal: '#b8c4d6', acid: 'HCl', fast: true },
@@ -106,9 +106,9 @@
     eq('x4', 'La rouille liquide', ['Fe^3+', 'OH^-'], ['Fe(OH)3'], [1, 3, 1], { type: 'precipitate' },
       'L\'hydroxyde de fer Fe(OH)₃ forme un dépôt couleur rouille. Les chimistes l\'utilisent pour reconnaître les ions fer.'),
     eq('x5', 'Le calcaire attaqué', ['CaCO3', 'H^+'], ['Ca^2+', 'CO2', 'H2O'], [1, 2, 1, 1, 1], { type: 'rock', rain: true },
-      'Les pluies acides contiennent des ions H⁺ qui abîment lentement les statues en marbre (du calcaire !).'),
+      'Les pluies acides contiennent des ions H⁺ qui abîment lentement les statues en marbre (fait, comme le calcaire, de carbonate de calcium).'),
     eq('x6', 'Le détartrant expert', ['CaCO3', 'CH3COOH'], ['Ca^2+', 'CH3COO^-', 'CO2', 'H2O'], [1, 2, 1, 2, 1, 1], { type: 'kettle' },
-      'Voilà la vraie version : le calcium devient l\'ion Ca²⁺ et chaque CH₃COO emporte une charge −. Deux charges − compensent la charge 2+.'),
+      'Dans l\'eau, l\'acétate de calcium se sépare en ions : un Ca²⁺ et deux CH₃COO⁻. Les deux charges − compensent la charge 2+.'),
     eq('x7', 'Le cuivre caché', ['Al', 'Cu^2+'], ['Al^3+', 'Cu'], [2, 3, 2, 3], { type: 'deposit', c1: 'rgba(90,170,255,.85)', c2: 'rgba(230,242,255,.8)', metal: '#b8c4d6', coat: '#e0703a', lab1: 'Cu²⁺ 💙', lab2: 'Cu !' },
       'Une feuille d\'aluminium dans une solution bleue d\'ions cuivre se couvre de cuivre rouge-orangé, et le bleu disparaît.'),
     eq('x8', 'Les os et les dents', ['Ca^2+', 'PO4^3-'], ['Ca3(PO4)2'], [3, 2, 1], { type: 'tooth' },
@@ -139,7 +139,7 @@
   const ATOMS = [
     atom('p1', 'build', 'H', 1, 'Hydrogène', 'Mets <b>1 proton</b> au centre et <b>1 électron</b> qui tourne autour.',
       'L\'hydrogène est l\'atome le plus simple de tous. Environ 9 atomes sur 10 dans l\'Univers sont des hydrogènes !'),
-    atom('p2', 'build', 'O', 16, 'Oxygène 16', 'L\'oxygène est le n°8 du tableau. Sa masse, 16, c\'est protons + neutrons.',
+    atom('p2', 'build', 'O', 16, 'Oxygène 16', 'L\'oxygène est le n°8 du tableau. Son nombre de masse, 16, c\'est protons + neutrons.',
       'Presque tout l\'oxygène que tu respires a 8 protons et 8 neutrons. Il a été fabriqué au cœur des étoiles !'),
     atom('p3', 'who', 'N', 14, 'L\'atome mystère de l\'air', 'Compte mes protons, puis cherche ce numéro dans le tableau.',
       'L\'azote (n°7) forme presque 4/5 de l\'air. Ses atomes voyagent par deux : N₂.', { choices: ['C', 'N', 'O', 'H'] }),
@@ -149,7 +149,7 @@
       'Le carbone 12 est la brique de base du vivant : ton corps en contient environ 18 % !'),
     atom('p6', 'hands', 'C', 12, 'Les mains du carbone', 'Compte les places vides sur mon dernier anneau.',
       'Il manque 4 électrons au carbone : 4 mains ! C\'est pour ça qu\'il forme des chaînes et des millions de molécules différentes.', { choices: [1, 2, 3, 4] }),
-    atom('p7', 'build', 'C', 14, 'Carbone 14, le jumeau', 'Autant de protons que le carbone 12… mais une masse de 14.',
+    atom('p7', 'build', 'C', 14, 'Carbone 14, le jumeau', 'Autant de protons que le carbone 12… mais un nombre de masse de 14.',
       'Le carbone 14 est un « jumeau » (un isotope) un peu instable : il disparaît très lentement. En le mesurant, on date des os vieux de milliers d\'années !'),
     atom('p8', 'build', 'Na', 23, 'Sodium 23', 'Le sodium est le n°11 du tableau.',
       'Le sodium est un métal si mou qu\'on le coupe au couteau… et il explose au contact de l\'eau !'),
@@ -166,7 +166,7 @@
     atom('p14', 'hands', 'Cl', 35, 'Les mains du chlore', 'Compte les places vides sur mon dernier anneau.',
       'Il ne manque qu\'un électron au chlore : 1 seule main, comme l\'hydrogène. Ensemble, ils forment HCl.', { choices: [1, 2, 3, 4] }),
     atom('p15', 'build', 'Ca', 40, 'Calcium 40', 'Le calcium est le n°20 du tableau.',
-      'Ton squelette contient environ 1 kg de calcium !'),
+      'Le squelette d\'un adulte contient environ 1 kg de calcium !'),
     atom('p16', 'ion', 'Ca', 40, 'Le calcium devient Ca²⁺', 'Le calcium veut devenir l\'ion <b>Ca²⁺</b> : une charge +2.',
       'Dans ton corps, le calcium voyage sous forme d\'ions Ca²⁺ : ils aident tes muscles à se contracter et ton cœur à battre.', { charge: 2 }),
     atom('p17', 'who', 'P', 31, 'L\'atome mystère des os', 'Compte mes protons, puis cherche ce numéro dans le tableau.',
@@ -206,7 +206,7 @@
   Q.a7.tuto = 2;
   Q.a1.start = [2, 2, 1];
   Q.p1.tuto = 1;
-  Q.p2.note = 'Nouveau : les <b>neutrons</b> ! Le <b>16</b> de « oxygène 16 », c\'est sa <b>masse</b> : le nombre de perles de son noyau, <b>protons + neutrons</b>.';
+  Q.p2.note = 'Nouveau : les <b>neutrons</b> ! Le <b>16</b> de « oxygène 16 », c\'est son <b>nombre de masse</b> : le nombre de perles de son noyau, <b>protons + neutrons</b>.';
 
   // les petites histoires animées qui suivent chaque atome réussi
   const STORY = {
@@ -220,12 +220,12 @@
     p8: { pics: [['🔪', 'tout mou'], ['💥', 'boum dans l\'eau'], ['🧂', 'le sel']] },
     p9: { partner: 'Cl', result: ['🧂', 'le sel NaCl'] },
     p10: { pics: [['✈️', 'les avions'], ['🥫', 'les canettes'], ['🪨', 'le sol']] },
-    p11: { partner: 'O', result: ['🍫', 'chocolat, amandes'] },
+    p11: { partner: 'O', result: ['💡', 'MgO, le flash'] },
     p12: { pics: [['🏊', 'la piscine'], ['🧂', 'le sel'], ['🟢', 'un gaz vert']] },
     p13: { partner: 'Na', result: ['🧂', 'le sel NaCl'] },
     p14: { pics: [['✋', '1 main'], ['🤝', 'H–Cl'], ['😋', 'la digestion']] },
     p15: { pics: [['🦴', 'tes os'], ['🥛', 'le lait'], ['🐚', 'les coquillages']] },
-    p16: { partner: 'O', result: ['💪', 'tes muscles'] },
+    p16: { partner: 'O', result: ['🧱', 'CaO, la chaux'] },
     p17: { pics: [['🦴', 'tes os'], ['🧬', 'ton ADN'], ['✨', 'il brille !']] },
   };
   Object.entries(STORY).forEach(([id, s]) => { Q[id].story = s; });
@@ -234,8 +234,8 @@
     { id: 'air', name: 'Vallée de l\'Air et de l\'Eau', short: 'Air et Eau', emoji: '💧', color: '#3fb5ff', land: '#8fe08a', bossTime: 60, easyNames: true,
       about: 'Hydrogène, oxygène, azote : l\'eau qu\'on boit et l\'air qu\'on respire.',
       stages: { atom: ['p1', 'p2', 'p3', 'p4'], mol: ['a3', 'a6', 'b3', 'b6', 'c3'], reac: ['a2', 'a7', 'b4'] } },
-    { id: 'carbone', name: 'Volcan du Carbone', short: 'Carbone', emoji: '🌋', color: '#ff7a3d', land: '#b39c8c', bossTime: 150, after: 'air-mol',
-      about: 'Le feu, les gaz et les chaînes de carbone.',
+    { id: 'carbone', name: 'Le Camp du Carbone', short: 'Carbone', emoji: '🔥', color: '#ff7a3d', land: '#9fcf86', bossTime: 150, after: 'air-mol',
+      about: 'Le bois qui brûle, le charbon, le diamant et les chaînes de carbone.',
       stages: { atom: ['p5', 'p6', 'p7'], mol: ['a9', 'b9', 'c9', 'c6', 'z3', 'z1'], reac: ['a1', 'a10', 'c7', 'c4', 'c10'] } },
     { id: 'metaux', name: 'Monts des Métaux', short: 'Métaux', emoji: '⚒️', color: '#7f8fb0', land: '#c9bba9', bossTime: 120, after: 'air-mol',
       about: 'Rouille, forge et métaux qui changent de couleur.',

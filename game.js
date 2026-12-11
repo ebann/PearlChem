@@ -513,11 +513,17 @@
         <g transform="translate(-14 -74)"><circle cx="-14" r="13" fill="#fff"/><circle cx="2" cy="-7" r="16" fill="#fff"/><circle cx="18" r="12" fill="#fff"/><rect x="-14" width="32" height="10" fill="#fff"/></g>
         ${[-24, -12, 0].map((x, k) => `<circle cx="${x}" cy="-60" r="2.4" fill="#4fb0ff">${loop('cy', '-60;-20', 1.2, k * .4)}${loop('opacity', '1;0', 1.2, k * .4)}</circle>`).join('')}
       </g>`,
-    carbone: () => `<path d="M-64 34 L-16 -58 Q0 -64 16 -58 L64 34 Z" fill="#5d4a5f"/><path d="M-30 34 L-8 -20 L4 34Z" fill="#6f5a72"/>
-      <path d="M-16 -58 Q0 -50 16 -58 Q0 -66 -16 -58Z" fill="#ff7a3d">${loop('fill', '#ff7a3d;#ffd23f;#ff7a3d', 1.6)}</path>
-      <path d="M-3 -56 Q-12 -30 -2 -10 Q5 8 -6 30" stroke="#ff7a3d" stroke-width="6" fill="none" stroke-linecap="round">${loop('stroke', '#ff7a3d;#ffb03b;#ff7a3d', 1.3)}</path>
-      ${[0, 1, 2].map(k => `<circle cx="${-4 + k * 5}" cy="-66" r="8" fill="#e4deef" opacity="0">${loop('cy', '-66;-132', 3, k)}${loop('r', '7;19', 3, k)}${loop('opacity', '.9;0', 3, k)}</circle>`).join('')}
-      <path d="M52 20 l7 -8 l7 8 l-7 10z" fill="#c6f4ff" stroke="#7fdcff"/>${sparkle(66, 14, .3, '#fff')}${sparkle(-56, 22, 1)}`,
+    carbone: () => `<g transform="translate(-58 6)">${tree(0, 0, .95, .3)}</g><g transform="translate(-34 -34)">${tree(0, 0, .75, 1.1)}</g>
+      <g transform="translate(6 22)">
+        <rect x="-26" y="-6" width="52" height="11" rx="5" fill="#8a5a3c" transform="rotate(14)"/><rect x="-26" y="-6" width="52" height="11" rx="5" fill="#a06c3f" transform="rotate(-14)"/>
+        <path d="M-16 -4 C-20 -24 -6 -30 0 -48 C6 -30 20 -24 16 -4Z" fill="#ff7a3d">${loop('d', 'M-16 -4 C-20 -24 -6 -30 0 -48 C6 -30 20 -24 16 -4Z;M-16 -4 C-22 -22 -4 -34 2 -52 C8 -30 22 -24 16 -4Z;M-16 -4 C-20 -24 -6 -30 0 -48 C6 -30 20 -24 16 -4Z', .6)}</path>
+        <path d="M-8 -4 C-10 -16 -2 -20 0 -32 C2 -20 10 -16 8 -4Z" fill="#ffd23f">${loop('d', 'M-8 -4 C-10 -16 -2 -20 0 -32 C2 -20 10 -16 8 -4Z;M-8 -4 C-11 -14 -1 -22 1 -35 C3 -20 11 -16 8 -4Z;M-8 -4 C-10 -16 -2 -20 0 -32 C2 -20 10 -16 8 -4Z', .45)}</path>
+        ${[0, 1, 2].map(k => `<circle cx="${-2 + k * 3}" cy="-54" r="7" fill="#d9d3e6" opacity="0">${loop('cy', '-54;-110', 3, k)}${loop('r', '6;16', 3, k)}${loop('opacity', '.8;0', 3, k)}</circle>`).join('')}
+      </g>
+      <g transform="translate(50 26)"><circle cx="-8" cy="4" r="8" fill="#2f2f3d"/><circle cx="6" cy="5" r="7" fill="#3b3b4f"/><circle cx="-1" cy="-5" r="7" fill="#45455a"/><circle cx="-3" cy="-7" r="2" fill="#7a7a92"/></g>
+      <g transform="translate(52 -22)"><path d="M-10 -4 L-5 -11 L5 -11 L10 -4 L0 9Z" fill="#c6f4ff" stroke="#7fdcff" stroke-width="1.5"/><path d="M-10 -4 H10 M-5 -11 L0 -4 L5 -11 M0 -4 V9" stroke="#7fdcff" stroke-width="1" fill="none"/></g>
+      ${sparkle(64, -32, .2, '#fff')}${sparkle(40, -30, 1.1, '#fff')}
+      <g transform="translate(-24 40) rotate(-20)"><rect x="-22" y="-4" width="36" height="8" fill="#ffd23f"/><rect x="14" y="-4" width="6" height="8" fill="#ff8fc0"/><path d="M-22 -4 L-30 0 L-22 4Z" fill="#f3d2a2"/><path d="M-27 -1.5 L-30 0 L-27 1.5Z" fill="#3b3b4f"/></g>`,
     metaux: () => `<path d="M-72 30 L-32 -50 L8 30Z" fill="#8f8aa3"/><path d="M-43 -28 L-32 -50 L-21 -28 Q-32 -23 -43 -28Z" fill="#fff"/>
       <path d="M-12 30 L24 -32 L60 30Z" fill="#a49dba"/><path d="M15 -16 L24 -32 L33 -16 Q24 -11 15 -16Z" fill="#fff"/>
       <g transform="translate(58 30)"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite"/>
@@ -602,6 +608,7 @@
       s += `<g class="isl${open ? '' : ' locked'}" data-i="${ii}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${isl.name}">
         <ellipse class="hit" rx="${R * 1.1}" ry="${R * .9}" fill="transparent"/>
         <g class="isl-body">${open ? `<g transform="scale(${R / 100})">${DECOR[isl.id]()}</g>` : `<g transform="scale(${R / 100})">${fogCloud()}</g>`}</g>
+        ${open && revealIslands.includes(isl.id) ? `<g class="lifting" transform="scale(${R / 100})">${fogCloud()}</g>` : ''}
         <g class="isl-label" transform="translate(0 ${(R * .86 + 24).toFixed(0)})">
           <rect x="${-W / 2}" y="-20" width="${W}" height="44" rx="22" fill="#fff"/>
           <text class="il-name" y="-1">${isl.emoji} ${isl.short}</text>
@@ -614,6 +621,9 @@
     s += `<g><animateMotion dur="60s" repeatCount="indefinite" path="M-60 ${h - 18} C ${w * .3} ${h - 8}, ${w * .6} ${h - 26}, ${w + 60} ${h - 14}"/>
       <g><animateTransform attributeName="transform" type="rotate" values="-6;6;-6" dur="3s" repeatCount="indefinite"/>
       <path d="M-15 0 L15 0 L9 8 L-9 8Z" fill="#8a5a3c"/><path d="M1 -28 L1 0 L18 -4Z" fill="#fff"/><path d="M-2 -24 L-2 -2 L-15 -4Z" fill="#ffd1e8"/></g></g>`;
+    const lifted = revealIslands;
+    revealIslands = [];
+    if (lifted.length) setTimeout(() => { Sound.whoosh(); lifted.forEach(id => { const h = $(`#map .isl[data-i="${ISLANDS.findIndex(i => i.id === id)}"] .hit`); if (h) FX.burst(...centerXY(h), { n: 40, speed: 8, colors: ['#fff', '#ffd23f', '#bfe9ff'], shapes: ['star', 'spark'] }); }); }, 900);
     $('#map').innerHTML = `<svg class="map-svg" id="map-svg" viewBox="0 0 ${w} ${h}" style="--ar:${w}/${h};width:min(100%, calc((100dvh - ${phone.matches ? 130 : 170}px) * ${(w / h).toFixed(3)}))">${s}</svg>`;
     $$('#map .isl').forEach(g => {
       const go = () => {
@@ -646,14 +656,24 @@
   }
 
   /* ---------- une île : le chemin des étapes ---------- */
+  const PATH_DECO = {
+    air: ['🌳', '🌸', '💧', '🐦', '🌷', '☁️', '🦆', '🌼'],
+    carbone: ['🌲', '🔥', '🪵', '💎', '✏️', '🍂', '🌰', '🦔'],
+    metaux: ['⛏️', '🪨', '⚙️', '💎', '🔩', '🐐', '🏔️', '🧲'],
+    acides: ['🫧', '🍋', '🐸', '🌾', '🧂', '🦆', '🐌', '🪷'],
+    vivant: ['🌻', '🍄', '🐞', '🌳', '🦋', '🐝', '🌱', '🐿️'],
+  };
+  let hopFrom = null;      // la question qu'on vient de réussir : la perle sautera de là jusqu'à la suivante
   function stoneHTML(li, qi, k, nxt) {
     const level = LEVELS[li], q = level.questions[qi];
     const open = isUnlocked(li, qi), stars = save.stars[q.id] || 0;
     const boss = !!level.bossTime && qi === level.questions.length - 1;
     const isNext = nxt && nxt[1] === li && nxt[2] === qi;
     const ic = !open ? '🔒' : boss ? '👑' : { atom: '⚛️', build: '🔧', eq: '⚗️' }[q.type];
-    return `<button class="stone t-${q.type}${boss ? ' boss' : ''}${stars ? ' done' : ''}${isNext ? ' next' : ''}" data-li="${li}" data-qi="${qi}" style="--k:${k}" ${open ? '' : 'disabled'}>
-      <span class="st-disc">${ic}${isNext ? '<i class="st-pearl"></i>' : ''}</span>
+    const deco = PATH_DECO[level.island.id], side = Math.sin(k * 1.05) > 0 ? 'l' : 'r';
+    return `<button class="stone t-${q.type}${boss ? ' boss' : ''}${stars ? ' done' : ''}${isNext ? ' next' : ''}" data-li="${li}" data-qi="${qi}" data-id="${q.id}" style="--k:${k}" ${open ? '' : 'disabled'}>
+      <span class="st-deco ${side}" aria-hidden="true">${deco[k % deco.length]}</span>
+      <span class="st-disc">${ic}${isNext ? '<i class="st-pearl"><b></b></i>' : ''}</span>
       <span class="st-text"><b>${q.name}</b><small>${questionLabel(q)}</small>
         <span class="st-stars">${[0, 1, 2].map(n => `<i class="${n < stars ? 'on' : ''}">★</i>`).join('')}${save.crowns[q.id] ? ' 👑' : ''}</span></span>
     </button>`;
@@ -666,6 +686,7 @@
     const isl = ISLANDS[ii], v = $('#island-view'), st = islandStats(ii), nxt = nextQuestion(ii);
     v.hidden = false;
     v.style.setProperty('--ic', isl.color);
+    v.style.setProperty('--land', isl.land);
     let k = 0;
     v.innerHTML = `<div class="isl-head">
         <button class="btn ghost" id="map-btn" title="La carte" aria-label="La carte">🗺️</button>
@@ -677,22 +698,48 @@
         const level = LEVELS[li];
         const done = level.questions.filter(q => save.stars[q.id]).length;
         const open = level.questions.some((_, qi) => isUnlocked(li, qi));
-        return `<section class="stage${open ? '' : ' closed'}">
-          <div class="stage-banner">${level.icon} Étape ${s + 1} · ${level.title} <small>${done}/${level.questions.length}</small></div>
+        return `<section class="stage${open ? '' : ' closed'}${done === level.questions.length ? ' cleared' : ''}">
+          <div class="stage-banner"><span class="sign-post"></span><span class="sign-board">${level.icon} Étape ${s + 1} · ${level.title} <small>${done}/${level.questions.length}${done === level.questions.length ? ' ✅' : ''}</small></span></div>
           ${level.expert && open ? '<p class="stage-note">Ici, certains bijoux portent des breloques <span class="charm-chip plus">+</span> <span class="charm-chip minus">−</span> : il faut équilibrer les perles <b>et</b> les charges.</p>' : ''}
           ${open ? '' : '<p class="stage-note">🔒 Termine l\'étape d\'avant pour l\'ouvrir.</p>'}
           <div class="stones">${level.questions.map((q, qi) => stoneHTML(li, qi, k++, nxt)).join('')}</div>
         </section>`;
-      }).join('') + '</div>';
+      }).join('') + `<div class="path-end start">⛵<small>Départ</small></div><div class="path-end goal">${st.crown ? '👑' : '🏰'}<small>${isl.short}</small></div></div>`;
     $('#map-btn').addEventListener('click', () => { Sound.init(); Sound.click(); vt('out', goHome); });
     $$('.stone', v).forEach(b => b.addEventListener('click', () => { Sound.init(); Sound.click(); vt('in', () => startQuestion(+b.dataset.li, +b.dataset.qi), ...centerXY($('.st-disc', b))); }));
     window.scrollTo(0, 0);
     setTimeout(() => {
       drawPathLine();
       const n = $('.stone.next', v);
-      if (n && n.getBoundingClientRect().bottom > innerHeight) n.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (n) n.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const from = hopFrom && $(`.stone[data-id="${hopFrom}"] .st-disc`, v);
+      hopFrom = null;
+      if (n && from) setTimeout(() => hop(from, $('.st-disc', n)), 500);
     }, 60);
     updateTotals();
+  }
+
+  // la perle-pion saute de la pierre réussie jusqu'à la suivante
+  function hop(fromEl, toEl) {
+    const pin = $('.st-pearl', toEl);
+    if (!pin || !fromEl.isConnected) return;
+    const [x1, y1] = centerXY(fromEl), [x2, y2] = centerXY(toEl), r = pin.getBoundingClientRect();
+    const f = pin.cloneNode(true);
+    f.classList.add('flying');
+    f.style.cssText = `position:fixed;left:${x1 - r.width / 2}px;top:${y1 - r.height / 2 - 34}px;margin:0;z-index:30`;
+    document.body.appendChild(f);
+    pin.style.visibility = 'hidden';
+    const dx = x2 - x1, dy = y2 - y1, n = 3, frames = [];
+    for (let i = 0; i <= n * 4; i++) {
+      const t = i / (n * 4), hopT = (t * n) % 1;
+      frames.push({ transform: `translate(${dx * t}px, ${dy * t - Math.sin(hopT * Math.PI) * 40}px) scale(${1 + Math.sin(hopT * Math.PI) * .15}, ${1 - Math.sin(hopT * Math.PI) * .08})` });
+    }
+    Sound.pop(2); setTimeout(() => Sound.pop(3), 300); setTimeout(() => Sound.pop(4), 600);
+    f.animate(frames, { duration: 950, easing: 'linear', fill: 'forwards' }).onfinish = () => {
+      f.remove(); pin.style.visibility = '';
+      const [x, y] = centerXY(toEl);
+      FX.burst(x, y - 30, { n: 14, speed: 4, size: [2, 4], colors: ['#ff8fd0', '#ffd23f', '#fff'], shapes: ['star', 'spark'] });
+    };
   }
 
   // le chemin en pointillés qui relie les pierres
@@ -1298,9 +1345,9 @@
 
   // un extrait du tableau périodique : les 4 premières lignes
   const PT_POS = z => z === 1 ? [1, 1] : z === 2 ? [1, 8] : z <= 10 ? [2, z - 2] : z <= 18 ? [3, z - 10] : [4, z - 18];
-  const ptableHTML = () => `<div class="ptable">
+  const ptableHTML = (mark = null) => `<div class="ptable">
       <div class="pt-title">Tableau périodique <small>(extrait)</small></div>
-      ${ZT.slice(1).map(([sym, name], i) => { const z = i + 1, [r, c] = PT_POS(z); return `<button class="fz" data-z="${z}" title="${name}" style="grid-area:${r}/${c};--fc:${(ELEMENTS[sym] || {}).color || '#cfc4e6'}"><small>${z}</small>${sym}</button>`; }).join('')}
+      ${ZT.slice(1).map(([sym, name], i) => { const z = i + 1, [r, c] = PT_POS(z); return `<button class="fz${sym === mark ? ' find' : ''}" data-z="${z}" title="${name}" style="grid-area:${r}/${c};--fc:${(ELEMENTS[sym] || {}).color || '#cfc4e6'}"><small>${z}</small>${sym}</button>`; }).join('')}
       <div class="pt-more">… et encore 98 autres !</div></div>`;
 
   function initAtom() {
@@ -1327,7 +1374,7 @@
     else {
       const help = q.mode === 'ion'
         ? (tier <= 2 ? `<b>${chargeLabel(q.charge)}</b> = la charge = protons − électrons` : '')
-        : (tier <= 1 ? `<b>${q.A}</b> = la masse = protons + neutrons` : '');
+        : (tier <= 1 ? `<b>${q.A}</b> = le nombre de masse = protons + neutrons` : '');
       card = `<small class="aid-k">🎯 Objectif</small><div class="aid-sym">${notation(q.A, q.el, q.charge)}</div>
         <div class="aid-name">${hard ? '?' : `${zName(Z)} ${q.A}`}</div>${help ? `<div class="aid-help">${help}</div>` : ''}`;
     }
@@ -1405,7 +1452,7 @@
     let msg;
     if (a.p !== t.p) msg = !a.p ? 'Il faut d\'abord des <b>protons</b> au centre !'
       : `Avec ${a.p} proton${a.p > 1 ? 's' : ''}, ton atome est un atome ${ofName(zName(a.p))}. ` + (state.tier >= 3 ? 'Ce n\'est pas celui de l\'objectif : cherche son symbole dans le tableau.' : `${cap1(theName(name))} est le n°${t.p} du tableau.`);
-    else if (a.n !== t.n) msg = `C'est bien un atome ${ofName(name)} ! Mais sa masse fait ${a.p + a.n} au lieu de ${q.A}. Masse = protons + neutrons.`;
+    else if (a.n !== t.n) msg = `C'est bien un atome ${ofName(name)} ! Mais son nombre de masse fait ${a.p + a.n} au lieu de ${q.A}. Nombre de masse = protons + neutrons.`;
     else msg = q.mode === 'ion'
       ? `Le noyau est parfait 👌 mais ta charge est ${fmtCharge(a.p - a.e)}, il faut ${fmtCharge(q.charge)}. Chaque électron porte une charge −1.`
       : `Ton atome a une charge ${fmtCharge(a.p - a.e)}. Un atome tout simple a <b>autant d'électrons que de protons</b>.`;
@@ -1419,7 +1466,7 @@
     const choice = q.mode === 'who' || q.mode === 'hands';
     if (!choice && a.p === t.p && a.n === t.n && a.e === t.e) { say('Tout est déjà parfait ! Appuie sur <b>✓</b>', 'happy'); return; }
     const step = state.hintStep++;
-    if (step === 0) showRappel(RAPPELS[q.mode]);
+    if (step === 0) showRappel(atomRappel());
     else if (choice) {
       const wrongs = $$('#atomlab .achoice:not(:disabled)').filter(b => b.dataset.c !== String(state.answer));
       if (wrongs.length > 1) {
@@ -1427,7 +1474,7 @@
         wrongs[0].disabled = true; wrongs[0].classList.add('out');
         Sound.unpop();
         say('🧹 J\'ai retiré une mauvaise réponse !', 'oh');
-      } else showRappel(RAPPELS[q.mode]);
+      } else showRappel(atomRappel());
     } else {
       state.hintUsed = true;
       const k = ['p', 'n', 'e'].find(x => a[x] !== t[x]), row = $(`#atomlab .prow[data-part="${k}"]`);
@@ -1659,36 +1706,59 @@
   /* =========================================================
      INDICE
      ========================================================= */
-  const RAPPELS = {
-    build: { t: '⚛️ Rappel : l\'atome', h: [
-      `${partIcon('p')} <b>Protons</b> (+) : leur nombre, c'est le <b>numéro</b> de l'atome dans le tableau.`,
-      `${partIcon('n')} <b>Neutrons</b> : ils complètent le noyau. <b>Masse = protons + neutrons</b>, donc neutrons = masse − protons.`,
-      `${partIcon('e')} <b>Électrons</b> (−) : un atome a <b>autant d'électrons que de protons</b>.`,
-      'Dans <b><sup>16</sup>O</b>, le petit nombre en haut, c\'est la masse.'] },
-    ion: { t: '⚡ Rappel : les ions', h: [
-      `${partIcon('p')} Un proton porte une charge <b>+1</b>, ${partIcon('e')} un électron une charge <b>−1</b>. ${partIcon('n')} Le neutron : 0.`,
-      '<b>Charge = protons − électrons</b>.',
-      'Ion <b>+</b> : l\'atome a <b>perdu</b> des électrons. Ion <b>−</b> : il en a <b>gagné</b>.',
-      'Le noyau reste celui de l\'atome : mêmes protons, mêmes neutrons (masse = protons + neutrons).'] },
-    who: { t: '🔎 Rappel : qui est qui ?', h: [
-      `Le <b>numéro</b> d'un atome dans le tableau = son nombre de <b>protons</b> ${partIcon('p')} (les perles avec un +).`,
-      'Les neutrons et les électrons ne changent pas qui il est.'] },
-    hands: { t: '✋ Rappel : les mains', h: [
-      'Les électrons se rangent sur des anneaux : <b>2</b> places sur le 1er, <b>8</b> sur le 2e, <b>8</b> sur le 3e.',
-      'Les <b>mains</b>, ce sont les places <b>vides</b> du dernier anneau : l\'atome veut le remplir en se tenant à d\'autres.'] },
-    eq: { t: '⚗️ Rappel : équilibrer', h: [
-      'Le <b>petit chiffre</b> d\'une formule compte les perles dans <b>un</b> bijou : on n\'y touche jamais !',
-      'Le <b>grand nombre</b> devant dit <b>combien de bijoux</b>. C\'est lui qu\'on change avec + et −.',
-      '<b>Rien ne se perd, rien ne se crée</b> : autant de perles de chaque couleur à gauche et à droite.'] },
-    mol: { t: '🔧 Rappel : les mains', h: [
-      'Chaque perle a des <b>mains</b> : hydrogène 1, chlore 1, oxygène 2, azote 3, carbone 4.',
-      'Un fil simple prend 1 main de chaque côté, un double fil 2, un triple fil 3.',
-      'Toutes les mains doivent tenir un fil !'] },
-  };
-  RAPPELS.ioneq = { t: RAPPELS.eq.t, h: [...RAPPELS.eq.h, 'Mode expert ⚡ : le <b>total des charges</b> (breloques + et −) doit aussi être le même des deux côtés.'] };
+  const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
+  const beadList = atoms => Object.entries(countBy(atoms)).map(([e, n]) => `${plural(n, 'perle')} ${ELEMENTS[e] ? ELEMENTS[e].adj.replace(/s$/, n > 1 ? 's' : '') : e} (${e})`).join(', ');
+
+  // le rappel parle de l'atome de l'exercice : sa notation, et où le trouver dans le tableau
+  function atomRappel() {
+    const q = state.q, ion = q.mode === 'ion', k = Math.abs(q.charge);
+    if (q.mode === 'build' || ion) {
+      const x = `<div class="rp-nota">
+          <div class="rp-part a"><b>${q.A}</b><i>le nombre de masse :<br>protons + neutrons</i></div>
+          <div class="rp-part s"><b>${q.el}</b><i>le symbole :<br>cherche-le dans le tableau</i></div>
+          ${ion ? `<div class="rp-part c"><b>${chargeLabel(q.charge)}</b><i>la charge :<br>protons − électrons</i></div>` : ''}
+        </div>${ptableHTML(q.el)}`;
+      return { t: `${ion ? '⚡' : '⚛️'} Comment lire ${notation(q.A, q.el, q.charge)} ?`, x, h: [
+        `${partIcon('p')} <b>${q.el}</b> : trouve-le dans le tableau. Son <b>numéro</b> = son nombre de <b>protons</b>.`,
+        `${partIcon('n')} <b>${q.A}</b>, en haut à gauche, c'est le <b>nombre de masse</b> = protons + neutrons. Donc neutrons = ${q.A} − protons.`,
+        ion
+          ? `${partIcon('e')} <b>${chargeLabel(q.charge)}</b>, en haut à droite, c'est la <b>charge</b>. Un électron compte <b>−1</b> : un ion ${q.charge > 0 ? '+' : '−'} a ${q.charge > 0 ? 'perdu' : 'gagné'} ${plural(k, 'électron')}, il en a donc ${k} de ${q.charge > 0 ? 'moins' : 'plus'} que de protons.`
+          : `${partIcon('e')} Pas de charge écrite en haut à droite : l'atome est neutre, il a <b>autant d'électrons que de protons</b>.`,
+      ] };
+    }
+    if (q.mode === 'who') return { t: '🔎 Comment trouver qui je suis ?', x: ptableHTML(), h: [
+      `${partIcon('p')} Compte les perles <b>avec un +</b> dans mon noyau : ce sont mes protons.`,
+      'Dans le tableau, le <b>petit numéro</b> de chaque case = son nombre de protons. Cherche le mien !',
+      `${partIcon('n')} Les neutrons et ${partIcon('e')} les électrons ne changent pas qui je suis.`] };
+    const ex = q.el === 'N' ? 'F' : 'N', z = zOf(ex), sh = shellsOf(z);
+    return { t: '✋ Comment compter les mains ?', x: `<div class="rp-ex"><div class="rp-atom">${atomSVG(z, 0, z)}</div><div>Exemple : ${theName(zName(z))}, ${z} électrons.<br>${sh.join(' + ')} → il manque <b>${handsOf(z)}</b> sur le dernier anneau : <b>${plural(handsOf(z), 'main')}</b>.</div></div>`, h: [
+      'Les électrons remplissent les anneaux dans l\'ordre : <b>2</b> places sur le 1er, <b>8</b> sur le 2e, <b>8</b> sur le 3e.',
+      'Les <b>mains</b> = les places <b>vides</b> (les petits ronds en pointillés) sur le <b>dernier</b> anneau.'] };
+  }
+
+  // équation : on lit l'un de SES bijoux
+  function eqRappel() {
+    const sp = state.species.slice().sort((a, b) => b.atoms.length - a.atoms.length)[0], f = sp.str;
+    const two = sp.atoms.concat(sp.atoms), svg = makeSpecies(f, 'L', 1).geom.svg;
+    const h = [
+      `Dans <b>${formulaHTML(f)}</b>, les <b>petits chiffres</b> comptent les perles d'<b>un</b> bijou : ${beadList(sp.atoms)}. On n'y touche jamais !`,
+      `Le <b>grand nombre</b> devant multiplie tout le bijou : <b>2</b> ${formulaHTML(f)} = ${beadList(two)}.`,
+      '<b>Rien ne se perd, rien ne se crée</b> : il faut autant de perles de chaque couleur à gauche et à droite.'];
+    if (state.expert) h.push('Mode expert ⚡ : le <b>total des charges</b> (breloques + et −) doit aussi être le même des deux côtés.');
+    return { t: '⚗️ Comment lire une formule ?', x: `<div class="rp-jewels"><div class="rp-j">${svg}</div><b>×2</b><div class="rp-j">${svg}</div><div class="rp-j">${svg}</div></div>`, h };
+  }
+
+  // construction : les mains des perles de CETTE molécule
+  function molRappel() {
+    const els = state.elements;
+    return { t: '🔧 Les mains de tes perles', x: `<div class="rp-hands">${els.map(e => `<div>${beadIcon(e)}<b>${ELEMENTS[e].name}</b><span>${'✋'.repeat(valence[e])}</span><small>${plural(valence[e], 'main')}</small></div>`).join('')}</div>`, h: [
+      'Un fil simple prend 1 main de chaque perle, un double fil 2, un triple fil 3.',
+      'Toutes les mains doivent tenir un fil : aucune main vide, aucune main en trop !'] };
+  }
 
   function showRappel(r) {
     $('#rappel-title').innerHTML = r.t;
+    $('#rappel-extra').innerHTML = r.x || '';
     $('#rappel-list').innerHTML = r.h.map((x, i) => `<li style="--k:${i}">${x}</li>`).join('');
     $('#rappel-modal').hidden = false;
     Sound.pop(2);
@@ -1709,14 +1779,14 @@
     const [riddle, shape] = state.q.hints;
     if (step === 0) say(`🔎 <b>Devinette :</b> ${riddle}`, 'oh');
     else if (step === 1) say(`📐 <b>La forme :</b> ${shape}`, 'oh');
-    else if (step === 2) showRappel(RAPPELS.mol);
+    else if (step === 2) showRappel(molRappel());
     else if (step === 3) {
       state.hintUsed = true;
       $$('#workshop .pbead').forEach(b => { if (!state.elements.includes(b.dataset.el)) b.classList.add('out'); });
       if (picked && !state.elements.includes(picked)) picked = null;
       Sound.unpop();
       say('🧹 J\'ai rangé les perles qui ne servent pas. Regarde les mains de celles qui restent !', 'oh');
-    } else showRappel(RAPPELS.mol);
+    } else showRappel(molRappel());
     setHintLabel();
   }
 
@@ -1726,7 +1796,7 @@
     const bad = state.elements.filter(e => L[e] !== R[e]), badCharge = state.expert && qL !== qR;
     if (!bad.length && !badCharge) { say('Tout est déjà parfait ! Appuie sur <b>✓</b>', 'happy'); return; }
     const step = state.hintStep++;
-    if (step === 0) { showRappel(state.expert ? RAPPELS.ioneq : RAPPELS.eq); setHintLabel(); return; }
+    if (step === 0) { showRappel(eqRappel()); setHintLabel(); return; }
     state.hintUsed = true;
     if (bad.length) {
       const nb = e => state.species.filter(sp => sp.atoms.includes(e)).length;
@@ -1862,6 +1932,7 @@
     const nx = path[path.findIndex(([l, k]) => l === state.li && k === state.qi) + 1];
     const openBefore = ISLANDS.map((_, i) => islandOpen(i)), nxBefore = !!nx && isUnlocked(...nx);
     const firstSolve = !save.stars[id];
+    hopFrom = id;
     const news = compoundsOf(q).filter(f => !save.collection[f]);
     news.forEach(f => save.collection[f] = 1);
     const newAtoms = isAtom && !save.atoms[atomKey(q)] ? [atomKey(q)] : [];
@@ -1881,6 +1952,7 @@
       ...(q.type === 'eq' && firstSolve ? [{ art: Scenes.render(q.scene), name: q.name, kind: '⚗️ Réaction', wide: true }] : []),
     ];
     if (items.length) { await discover(items); if (state !== mine) return; }
+    if (unlocks.islands.length) { await regionReveal(unlocks.islands); if (state !== mine) return; }
     const g = isBuild || isAtom ? 1 : state.species.map(s => s.coef).reduce(gcd);
     showWin(stars, notes, g, crown, items.map(i => i.name), unlocks);
   }
@@ -1988,6 +2060,29 @@
     <ellipse class="dc-glow" cx="80" cy="58" rx="58" ry="12" fill="#fff6b0"/>
     <g class="dc-lid"><path d="M10 58 Q10 18 80 16 Q150 18 150 58Z" fill="#d89bff"/><rect x="70" y="16" width="20" height="42" fill="#ffd23f"/><path d="M10 58 H150" stroke="#a259e6" stroke-width="6"/></g>
   </svg>`;
+  // une nouvelle région : les nuages s'écartent, en grand
+  let revealIslands = [];
+  async function regionReveal(isls) {
+    const ov = $('#discover');
+    ov.innerHTML = `<div class="dc-title">☀️ Nouvelle région découverte !</div>
+      <div class="rg-items">${isls.map((i, k) => `<div class="rg-card" style="--ic:${i.color};--land:${i.land};--k:${k}">
+        <div class="rg-emoji">${i.emoji}</div><b>${i.name}</b><p>${i.about}</p>
+        <i class="rg-cloud l"></i><i class="rg-cloud r"></i></div>`).join('')}</div>
+      <div class="dc-skip">Les nuages se sont envolés : elle t'attend sur la carte 🗺️<br>Touche pour continuer</div>`;
+    ov.className = 'discover region';
+    ov.hidden = false;
+    let skip = false;
+    ov.onclick = () => { skip = true; };
+    Sound.whoosh();
+    setTimeout(() => { Sound.win(); FX.rain(isls.map(i => i.color).concat(['#ffd23f', '#fff', '#ff6fb5']), 120); }, 700);
+    const t0 = performance.now();
+    while (!skip && performance.now() - t0 < 4200) await sleep(40);
+    revealIslands = isls.map(i => i.id);
+    ov.classList.add('bye');
+    await sleep(320);
+    ov.hidden = true; ov.innerHTML = ''; ov.onclick = null;
+  }
+
   async function discover(items) {
     const ov = $('#discover');
     ov.innerHTML = `<div class="dc-title">✨ Nouvelle découverte !</div>
@@ -2132,6 +2227,7 @@
     return new Promise(resolve => {
       const m = $('#welcome-modal'), input = $('#name-input');
       const total = Object.values(save.stars).reduce((a, b) => a + b, 0), old = !rename && total > 0;
+      if (old) { save.stars = {}; save.crowns = {}; save.collection = {}; save.atoms = {}; save.open = {}; persist(); }
       $('#wel-title').textContent = rename ? 'Ton prénom ✏️' : 'Bienvenue ! 👋';
       $('#wel-mascot').innerHTML = $('.mascot-svg').outerHTML.replace(/mascotG/g, 'mascotW');
       $('#wel-old').hidden = !old;
@@ -2142,14 +2238,14 @@
         b.classList.remove('on');
         b.onclick = () => { Sound.init(); Sound.click(); keep = b.dataset.keep === '1'; btns.forEach(x => x.classList.toggle('on', x === b)); go.disabled = false; };
       });
-      go.disabled = old;
+      $$('#wel-old .wel-choice').forEach(x => x.hidden = true);
+      go.disabled = false;
       input.value = save.name || '';
       m.hidden = false;
       if (!phone.matches) setTimeout(() => input.focus(), 350);
       const done = () => {
         if (go.disabled) { shake($('#wel-old')); Sound.nope(); return; }
         Sound.init(); Sound.pop(3);
-        if (old && !keep) { save.stars = {}; save.crowns = {}; save.collection = {}; save.atoms = {}; save.open = {}; }
         save.name = input.value.trim().slice(0, 16);
         save.v = 3;
         persist();

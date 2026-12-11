@@ -146,6 +146,7 @@
   <div class="modal" id="rappel-modal" hidden>
     <div class="modal-card rappel-card">
       <div class="rappel-title" id="rappel-title"></div>
+      <div id="rappel-extra"></div>
       <ul id="rappel-list"></ul>
       <div class="modal-actions"><button class="btn primary round" title="Compris" aria-label="Compris">👍</button></div>
     </div>
@@ -159,7 +160,7 @@
       <label class="wel-label" for="name-input">Comment tu t'appelles ?</label>
       <input id="name-input" class="name-input" maxlength="16" autocomplete="off" placeholder="Ton prénom ou ton pseudo">
       <div class="wel-old" id="wel-old" hidden>
-        <p>Le jeu a été mis à jour, et j'ai retrouvé ta progression : <b id="wel-stars"></b> !</p>
+        <p>🎉 Le jeu s'est transformé en grande aventure : nouvelle carte, nouveaux défis… et tout recommence à zéro ! <span id="wel-stars" hidden></span></p>
         <div class="wel-choice">
           <button class="btn" data-keep="1">💾 Je la garde</button>
           <button class="btn" data-keep="0">🌱 Je recommence à zéro</button>
