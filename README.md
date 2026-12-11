@@ -9,11 +9,11 @@ La police Fredoka est distribuée sous licence SIL OFL (voir `fonts/OFL.txt`).
 
 La progression reste dans le navigateur de chaque joueur, rangée sous l'identifiant de chaque question.
 
-- **Nouvelle question** (`levels.js`) : donne-lui un identifiant jamais utilisé (`a11`, `a12`…), puis place-la où tu veux.
-- **Nouveau niveau** : nouvel `id` de niveau, et des identifiants de questions neufs.
+- **Nouvelle question** (`levels.js`) : écris-la avec un identifiant jamais utilisé, puis range cet identifiant dans une étape d'une île (`ISLANDS`, rubriques `atom`, `mol`, `reac`, `ion`).
+- **Nouvelle île** : un nouvel `id` d'île, sa position sur la carte (`MAP` dans `game.js`), son décor (`DECOR`) et l'étape qui construit son pont (`after`).
 - **Ne jamais** changer, échanger ou réutiliser un identifiant déjà publié, même après suppression.
 - **Ne pas renommer** la clé de sauvegarde `pearlchem.v2` (`game.js`), ni changer l'adresse du site.
 - Un nouveau fichier `.js`, image ou police s'ajoute aussi à la liste `FILES` de `sw.js` (mode hors ligne).
 
-La dernière question d'un niveau est son « boss » : ajoutée à la fin, une question devient le nouveau boss.
+La dernière question d'une île est son « boss » : ajoutée à la fin, une question devient le nouveau boss.
 Pour vérifier : ouvre le jeu avec la console du navigateur, les erreurs de contenu s'y affichent.

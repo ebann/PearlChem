@@ -96,7 +96,7 @@
   /* =========================================================
      SAUVEGARDE
      ========================================================= */
-  const LEVELS = window.LEVELS;
+  const LEVELS = window.LEVELS, ISLANDS = window.ISLANDS;
   const SAVE_KEY = 'pearlchem.v2';
   const blank = () => ({ stars: {}, crowns: {}, collection: {}, open: {}, muted: false });
   const save = (() => {
@@ -108,26 +108,48 @@
 
   const qid = (li, qi) => LEVELS[li].questions[qi].id;
   // les questions s'ouvrent une par une ; un niveau s'ouvre quand le précédent est terminé
+  const islandOf = li => ISLANDS.indexOf(LEVELS[li].island);
+  const stageDone = li => LEVELS[li].questions.every(q => save.stars[q.id]);
+  const islandPath = ii => ISLANDS[ii].levels.flatMap(li => LEVELS[li].questions.map((q, qi) => [li, qi]));
+
+  // une île s'ouvre quand le pont est construit (étape d'une île voisine finie)
+  function islandOpen(ii) {
+    if (UNLOCK_ALL || ii === 0) return true;
+    const isl = ISLANDS[ii], from = LEVELS.findIndex(l => l.id === isl.after);
+    if (from >= 0 && stageDone(from)) return true;
+    return isl.levels.some(li => LEVELS[li].questions.some(q => save.open[q.id] || save.stars[q.id]));
+  }
+
   function isUnlocked(li, qi) {
-    if (UNLOCK_ALL || LEVELS[li].bonus) return true;
-    const id = qid(li, qi);
-    if (save.open[id]) return true;                                   // déjà ouverte un jour
-    // réussie, ou ajoutée avant une question déjà réussie
-    const path = LEVELS.filter(l => !l.bonus).flatMap(l => l.questions.map(q => q.id));
+    if (UNLOCK_ALL) return true;
+    const level = LEVELS[li], id = level.questions[qi].id;
+    if (save.open[id] || save.stars[id]) return true;                // déjà ouverte un jour
+    // ajoutée avant une question déjà réussie de la même île
+    const path = islandPath(islandOf(li)).map(([l, k]) => LEVELS[l].questions[k].id);
     if (path.slice(path.indexOf(id)).some(k => save.stars[k])) return true;
-    if (qi > 0) return !!save.stars[qid(li, qi - 1)];
-    return li === 0 || LEVELS[li - 1].questions.every(q => save.stars[q.id]);
+    if (qi > 0) return !!save.stars[level.questions[qi - 1].id];
+    const isl = level.island, s = isl.levels.indexOf(li);
+    return s > 0 ? stageDone(isl.levels[s - 1]) : islandOpen(islandOf(li));
   }
 
   // on note tout ce qui est ouvert, pour qu'une mise à jour ne le reverrouille pas
   function rememberOpen() {
     if (UNLOCK_ALL) return;
-    LEVELS.forEach((level, li) => {
-      if (!level.bonus) level.questions.forEach((q, qi) => { if (isUnlocked(li, qi)) save.open[q.id] = 1; });
-    });
+    LEVELS.forEach((level, li) => level.questions.forEach((q, qi) => { if (isUnlocked(li, qi)) save.open[q.id] = 1; }));
     persist();
   }
-  const compoundsOf = q => q.type === 'build' ? [q.formula] : [...q.r, ...q.p];
+
+  // la prochaine question à jouer (dans une île donnée, ou n'importe où)
+  function nextQuestion(only = null) {
+    for (let ii = 0; ii < ISLANDS.length; ii++) {
+      if ((only !== null && ii !== only) || !islandOpen(ii)) continue;
+      const f = islandPath(ii).find(([li, qi]) => isUnlocked(li, qi) && !save.stars[LEVELS[li].questions[qi].id]);
+      if (f) return [ii, ...f];
+    }
+    return null;
+  }
+
+  const compoundsOf = q => q.type === 'build' ? [q.formula] : q.type === 'atom' ? [] : [...q.r, ...q.p];
   const ALL_COMPOUNDS = [...new Set(LEVELS.flatMap(l => l.questions.flatMap(compoundsOf)))];
 
   /* =========================================================
@@ -284,6 +306,10 @@
     s += `<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="#fff4c2"/><stop offset=".5" stop-color="#e6b54a"/><stop offset="1" stop-color="#a8761a"/></linearGradient>
       <radialGradient id="charmP" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff6c4"/><stop offset=".55" stop-color="#ffb703"/><stop offset="1" stop-color="#c27c00"/></radialGradient>
+      <radialGradient id="g-p" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffe1e6"/><stop offset=".45" stop-color="#ff5a76"/><stop offset="1" stop-color="#b3173c"/></radialGradient>
+      <radialGradient id="g-n" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c9c3dc"/><stop offset="1" stop-color="#6f6789"/></radialGradient>
+      <radialGradient id="g-e" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#e3f3ff"/><stop offset=".45" stop-color="#4fb0ff"/><stop offset="1" stop-color="#1a54c4"/></radialGradient>
+      <radialGradient id="g-pearl" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff0fa"/><stop offset=".5" stop-color="#ff8fd0"/><stop offset="1" stop-color="#c2408f"/></radialGradient>
       <radialGradient id="charmM" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#d9f6ff"/><stop offset=".55" stop-color="#34b3e4"/><stop offset="1" stop-color="#116b93"/></radialGradient>`;
     s += '</defs></svg>';
     document.body.insertAdjacentHTML('afterbegin', s);
@@ -406,7 +432,8 @@
     $('#screen-game').hidden = name !== 'game';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  function goHome() { stopBoss(); closeWin(); buildHome(); showScreen('home'); }
+  function goHome() { const from = currentIsland; stopBoss(); closeWin(); showScreen('home'); showMap(from); }
+  function goIsland(ii) { stopBoss(); closeWin(); showScreen('home'); showIsland(ii); }
 
   function updateTotals() {
     const t = Object.values(save.stars).reduce((a, b) => a + b, 0);
@@ -415,53 +442,226 @@
     $('#coffret-count').textContent = `${ALL_COMPOUNDS.filter(f => save.collection[f]).length}/${ALL_COMPOUNDS.length}`;
   }
 
-  const questionLabel = q => q.type === 'build'
-    ? '🔧 Construis la molécule'
+  const ATOM_MODES = { build: '⚛️ Fabrique l\'atome', ion: '⚡ Atome ou ion ?', who: '❓ Qui suis-je ?', hands: '✋ Combien de mains ?' };
+  const questionLabel = q => q.type === 'build' ? '🔧 Construis la molécule'
+    : q.type === 'atom' ? ATOM_MODES[q.mode]
     : `${q.r.map(formulaHTML).join(' + ')} → ${q.p.map(formulaHTML).join(' + ')}`;
 
-  function buildHome() {
-    const examples = [['H2O', 'H₂O'], ['O2', 'O₂'], ['CH4', 'CH₄'], ['CH3COOH', 'CH₃COOH']];
-    $('#hero-jewels').innerHTML = examples.map(([f, t]) => {
-      const sp = makeSpecies(f, 'L', 1);
-      return `<div class="hero-jewel"><div class="ecrin"><div class="jewel" style="--jw:${sp.geom.disp * 1.1}px;--sway:${rand(0, 3).toFixed(2)}s">${sp.geom.svg}</div></div>
-        <div class="cap"><b>${t}</b> · ${KIND[sp.geom.kind][0]}</div></div>`;
-    }).join('');
-    $$('#hero-jewels .jewel').forEach(j => j.addEventListener('click', () => jiggle(j)));
+  function islandStats(ii) {
+    const qs = ISLANDS[ii].levels.flatMap(li => LEVELS[li].questions);
+    return { stars: qs.reduce((n, q) => n + (save.stars[q.id] || 0), 0), max: qs.length * 3, crown: qs.some(q => save.crowns[q.id]) };
+  }
 
-    $('#home-legend').innerHTML = ['H', 'O', 'C', 'N', 'Cl', 'Na', 'Ca', 'Fe']
-      .map(e => `<span class="legend-item">${beadIcon(e)}<b>${e}</b> ${ELEMENTS[e].name}</span>`).join('');
+  /* ---------- la carte de l'archipel ---------- */
+  const MAP = {
+    wide: { w: 1000, h: 640, R: 88, pos: { air: [190, 440], carbone: [420, 180], metaux: [570, 465], acides: [845, 390], vivant: [805, 140] } },
+    tall: { w: 600, h: 980, R: 100, pos: { air: [170, 810], metaux: [430, 640], carbone: [170, 470], acides: [430, 290], vivant: [170, 130] } },
+  };
+  let currentIsland = null, mapKind = null;
 
-    const host = $('#levels');
-    host.innerHTML = '';
-    LEVELS.forEach((level, li) => {
-      if (level.bonus) return;
-      const done = level.questions.filter((_, qi) => save.stars[qid(li, qi)]).length;
-      const block = document.createElement('div');
-      block.className = 'mode-block' + (level.expert ? ' expert' : '');
-      block.innerHTML = `<h2>${level.title} <small>${done}/${level.questions.length}</small></h2>` +
-        (level.expert ? `<p class="mode-desc">Ici, certains bijoux portent des <b>breloques électriques</b> : <span class="charm-chip plus">+</span> ou <span class="charm-chip minus">−</span>. Il faut équilibrer les perles <b>et</b> les charges !</p>` : '') +
-        (level.questions.some((_, qi) => isUnlocked(li, qi)) ? '' : `<p class="mode-lock">🔒 Termine le niveau précédent pour débloquer celui-ci.</p>`) +
-        '<div class="level-grid"></div>';
-      const grid = $('.level-grid', block);
-      level.questions.forEach((q, qi) => {
-        const stars = save.stars[qid(li, qi)] || 0;
-        const boss = qi === level.questions.length - 1;
-        const open = isUnlocked(li, qi);
-        const b = document.createElement('button');
-        b.className = 'lvl' + (boss ? ' boss' : '') + (q.type === 'build' ? ' build' : '');
-        b.disabled = !open;
-        b.style.setProperty('--tc', level.color);
-        b.style.setProperty('--d', (qi * 30) + 'ms');
-        b.innerHTML = `<span class="lvl-num">${!open ? '🔒' : boss ? '👑' : qi + 1}</span>
-          <span class="lvl-name">${q.name}</span>
-          <span class="lvl-eq">${questionLabel(q)}</span>
-          <span class="lvl-stars">${[0, 1, 2].map(k => `<span class="${k < stars ? 'on' : ''}">★</span>`).join('')}${save.crowns[qid(li, qi)] ? ' 👑' : ''}</span>`;
-        b.addEventListener('click', () => { Sound.init(); Sound.click(); startQuestion(li, qi); });
-        grid.appendChild(b);
-      });
-      host.appendChild(block);
+  function blobPath(R, seed) {
+    const pts = [];
+    for (let k = 0; k < 16; k++) {
+      const a = k / 16 * Math.PI * 2, r = R * (1 + .09 * Math.sin(3 * a + seed) + .06 * Math.sin(5 * a + seed * 2.3));
+      pts.push([r * Math.cos(a), r * Math.sin(a) * .82]);
+    }
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], f = n => n.toFixed(1);
+    const m0 = mid(pts[pts.length - 1], pts[0]);
+    let d = `M${f(m0[0])} ${f(m0[1])}`;
+    pts.forEach((p, k) => { const m = mid(p, pts[(k + 1) % pts.length]); d += ` Q${f(p[0])} ${f(p[1])} ${f(m[0])} ${f(m[1])}`; });
+    return d + 'Z';
+  }
+
+  const loop = (attr, values, dur, begin = 0) => `<animate attributeName="${attr}" values="${values}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>`;
+  const sparkle = (x, y, b, c = '#ffd23f') => `<path d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6Z" fill="${c}" transform="translate(${x} ${y})" opacity="0">${loop('opacity', '0;1;0', 1.6, b)}</path>`;
+  const tree = (x, y, sc, b) => `<g transform="translate(${x} ${y}) scale(${sc})"><g><animateTransform attributeName="transform" type="rotate" values="-3;3;-3" dur="4s" begin="${b}s" repeatCount="indefinite"/>
+    <rect x="-3" y="-20" width="6" height="22" rx="2" fill="#8a5a3c"/><circle cy="-30" r="15" fill="#2f9e55"/><circle cx="-9" cy="-23" r="10" fill="#3dbb66"/><circle cx="9" cy="-23" r="10" fill="#3dbb66"/></g></g>`;
+
+  // les décors animés de chaque île (dessinés pour un rayon de 100)
+  const DECOR = {
+    air: () => `<ellipse cx="-22" cy="16" rx="42" ry="20" fill="#5cc8ff"/><ellipse cx="-32" cy="11" rx="16" ry="5" fill="#d4f5ff">${loop('opacity', '.9;.2;.9', 3)}</ellipse>
+      <path d="M16 6 L44 -50 L72 6Z" fill="#a7b9cf"/><path d="M37 -36 L44 -50 L51 -36 Q44 -31 37 -36Z" fill="#fff"/>
+      <rect x="41" y="-30" width="7" height="38" rx="3" fill="#7fdcff">${loop('fill', '#7fdcff;#d4f5ff;#7fdcff', 1)}</rect>
+      ${tree(-62, -6, .8, 0)}${tree(70, 36, .7, 1)}
+      <g><animateTransform attributeName="transform" type="translate" values="-10 0;10 0;-10 0" dur="7s" repeatCount="indefinite"/>
+        <g transform="translate(-14 -74)"><circle cx="-14" r="13" fill="#fff"/><circle cx="2" cy="-7" r="16" fill="#fff"/><circle cx="18" r="12" fill="#fff"/><rect x="-14" width="32" height="10" fill="#fff"/></g>
+        ${[-24, -12, 0].map((x, k) => `<circle cx="${x}" cy="-60" r="2.4" fill="#4fb0ff">${loop('cy', '-60;-20', 1.2, k * .4)}${loop('opacity', '1;0', 1.2, k * .4)}</circle>`).join('')}
+      </g>`,
+    carbone: () => `<path d="M-64 34 L-16 -58 Q0 -64 16 -58 L64 34 Z" fill="#5d4a5f"/><path d="M-30 34 L-8 -20 L4 34Z" fill="#6f5a72"/>
+      <path d="M-16 -58 Q0 -50 16 -58 Q0 -66 -16 -58Z" fill="#ff7a3d">${loop('fill', '#ff7a3d;#ffd23f;#ff7a3d', 1.6)}</path>
+      <path d="M-3 -56 Q-12 -30 -2 -10 Q5 8 -6 30" stroke="#ff7a3d" stroke-width="6" fill="none" stroke-linecap="round">${loop('stroke', '#ff7a3d;#ffb03b;#ff7a3d', 1.3)}</path>
+      ${[0, 1, 2].map(k => `<circle cx="${-4 + k * 5}" cy="-66" r="8" fill="#e4deef" opacity="0">${loop('cy', '-66;-132', 3, k)}${loop('r', '7;19', 3, k)}${loop('opacity', '.9;0', 3, k)}</circle>`).join('')}
+      <path d="M52 20 l7 -8 l7 8 l-7 10z" fill="#c6f4ff" stroke="#7fdcff"/>${sparkle(66, 14, .3, '#fff')}${sparkle(-56, 22, 1)}`,
+    metaux: () => `<path d="M-72 30 L-32 -50 L8 30Z" fill="#8f8aa3"/><path d="M-43 -28 L-32 -50 L-21 -28 Q-32 -23 -43 -28Z" fill="#fff"/>
+      <path d="M-12 30 L24 -32 L60 30Z" fill="#a49dba"/><path d="M15 -16 L24 -32 L33 -16 Q24 -11 15 -16Z" fill="#fff"/>
+      <g transform="translate(58 30)"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite"/>
+        ${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<rect x="-3.5" y="-17" width="7" height="8" rx="1" fill="#c4932c" transform="rotate(${k * 45})"/>`).join('')}
+        <circle r="12" fill="#ffd23f" stroke="#c4932c" stroke-width="2"/><circle r="4" fill="#c4932c"/></g></g>
+      <circle cx="-44" cy="40" r="7" fill="#f08a4b"/><circle cx="-30" cy="44" r="5" fill="#d5dde8"/>${sparkle(-50, 30, 0)}${sparkle(-24, 36, .8, '#fff')}${sparkle(10, 40, .4)}`,
+    acides: () => `<ellipse cx="-10" cy="12" rx="52" ry="24" fill="#d8f87a"/><ellipse cx="-10" cy="12" rx="42" ry="16" fill="#a6e24a"/>
+      ${[-36, -14, 8, 22].map((x, k) => `<circle cx="${x}" cy="10" r="${4 + k % 2 * 2}" fill="rgba(255,255,255,.45)" stroke="#fff" stroke-width="1.5" opacity="0">${loop('cy', '12;-62', 2.6, k * .6)}${loop('opacity', '1;0', 2.6, k * .6)}</circle>`).join('')}
+      ${[46, 56, 64].map((x, k) => `<g transform="translate(${x} 30)"><g><animateTransform attributeName="transform" type="rotate" values="-5;5;-5" dur="3s" begin="${k * .5}s" repeatCount="indefinite"/><line y2="-36" stroke="#4c8a2a" stroke-width="2.5"/><rect x="-3" y="-40" width="6" height="14" rx="3" fill="#8a5a3c"/></g></g>`).join('')}
+      <rect x="-74" y="-34" width="14" height="14" fill="#fff" stroke="#d9d0ec" transform="rotate(12 -67 -27)"/><rect x="-58" y="-24" width="11" height="11" fill="#fff" stroke="#d9d0ec" transform="rotate(-10 -52 -18)"/>${sparkle(-64, -40, .5, '#fff')}`,
+    vivant: () => `${tree(-48, 14, 1.2, 0)}${tree(0, -12, 1.45, .7)}${tree(48, 20, 1.1, 1.4)}
+      ${[[-70, 30, '#ff6fb5'], [-20, 40, '#ffd23f'], [20, 44, '#ff6fb5'], [70, 34, '#fff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4" fill="${c}"/><circle cx="${x}" cy="${y}" r="1.6" fill="#ffd23f"/>`).join('')}
+      <g><animateTransform attributeName="transform" type="translate" values="-50 -40;20 -76;60 -30;-50 -40" dur="9s" repeatCount="indefinite"/>
+        <path d="M0 0 C-9 -11 -13 3 0 0 C9 -11 13 3 0 0" fill="#ff8fd0">${loop('d', 'M0 0 C-9 -11 -13 3 0 0 C9 -11 13 3 0 0;M0 0 C-3 -11 -5 3 0 0 C3 -11 5 3 0 0;M0 0 C-9 -11 -13 3 0 0 C9 -11 13 3 0 0', .4)}</path></g>`,
+  };
+
+  function renderMap() {
+    mapKind = phone.matches ? 'tall' : 'wide';
+    const { w, h, R, pos } = MAP[mapKind], nxt = nextQuestion();
+    let s = `<defs><linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ae6ff"/><stop offset="1" stop-color="#4aa3f0"/></linearGradient></defs>
+      <rect width="${w}" height="${h}" rx="28" fill="url(#seaG)"/>`;
+    for (let k = 0; k < 34; k++) {
+      const x = rand(20, w - 40) | 0, y = rand(20, h - 20) | 0;
+      s += `<path d="M0 0 q7 -6 14 0 t14 0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".5" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="${x} ${y};${x + 9} ${y};${x} ${y}" dur="${rand(3, 6).toFixed(1)}s" repeatCount="indefinite"/></path>`;
+    }
+    s += `<g><animateMotion dur="50s" repeatCount="indefinite" path="M-60 ${h * .55} C ${w * .3} ${h * .3}, ${w * .6} ${h * .95}, ${w + 60} ${h * .62}"/>
+      <g><animateTransform attributeName="transform" type="rotate" values="-6;6;-6" dur="3s" repeatCount="indefinite"/>
+      <path d="M-15 0 L15 0 L9 8 L-9 8Z" fill="#8a5a3c"/><path d="M1 -28 L1 0 L18 -4Z" fill="#fff"/><path d="M-2 -24 L-2 -2 L-15 -4Z" fill="#ffd1e8"/></g></g>`;
+    // les ponts
+    ISLANDS.forEach((isl, ii) => {
+      const fromLv = LEVELS.find(l => l.id === isl.after);
+      if (!fromLv) return;
+      const [x1, y1] = pos[fromLv.island.id], [x2, y2] = pos[isl.id];
+      const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+      const a = [x1 + ux * R * .8, y1 + uy * R * .62], b = [x2 - ux * R * .8, y2 - uy * R * .62];
+      const c = [(a[0] + b[0]) / 2 - uy * 28, (a[1] + b[1]) / 2 + ux * 28];
+      const d = `M${a[0].toFixed(0)} ${a[1].toFixed(0)} Q${c[0].toFixed(0)} ${c[1].toFixed(0)} ${b[0].toFixed(0)} ${b[1].toFixed(0)}`;
+      s += islandOpen(ii)
+        ? `<path d="${d}" stroke="#7a4e2d" stroke-width="13" fill="none" opacity=".35"/><path d="${d}" stroke="#e0a868" stroke-width="10" fill="none" stroke-dasharray="6 5"/>`
+        : `<path d="${d}" stroke="#fff" stroke-width="4" fill="none" stroke-dasharray="2 10" stroke-linecap="round" opacity=".7"/>`;
+    });
+    // les îles
+    ISLANDS.forEach((isl, ii) => {
+      const [x, y] = pos[isl.id], open = islandOpen(ii), st = islandStats(ii), seed = ii * 1.7 + .4;
+      const W = Math.max(130, 46 + isl.short.length * 10.5);
+      s += `<g class="isl${open ? '' : ' locked'}" data-i="${ii}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${isl.name}">
+        <g class="isl-body">
+          <ellipse rx="${R * 1.2}" ry="${R}" fill="#d8f6ff" opacity=".55"/>
+          <path d="${blobPath(R * 1.05, seed)}" fill="#ffe2a8"/>
+          <path d="${blobPath(R * .93, seed)}" fill="${isl.land}"/>
+          <g transform="scale(${R / 100})">${DECOR[isl.id]()}</g>
+          ${open ? '' : `<ellipse rx="${R * 1.05}" ry="${R * .86}" fill="rgba(236,232,248,.78)"/><text y="14" font-size="40">🔒</text>`}
+        </g>
+        <g class="isl-label" transform="translate(0 ${(R * .86 + 24).toFixed(0)})">
+          <rect x="${-W / 2}" y="-20" width="${W}" height="44" rx="22" fill="#fff"/>
+          <text class="il-name" y="-1">${isl.emoji} ${isl.short}</text>
+          <text class="il-prog" y="17">${open ? `★ ${st.stars} / ${st.max}${st.crown ? ' 👑' : ''}` : '🔒 pont à construire'}</text>
+        </g>
+        ${nxt && nxt[0] === ii ? `<g transform="translate(0 ${-R * .82 - 22})"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="1.2s" repeatCount="indefinite"/>
+          <circle r="15" fill="url(#g-pearl)" stroke="#fff" stroke-width="2"/><ellipse cx="-5" cy="-1" rx="2" ry="3" fill="#3a1d4d"/><ellipse cx="5" cy="-1" rx="2" ry="3" fill="#3a1d4d"/><path d="M-4 5 Q0 8 4 5" stroke="#3a1d4d" stroke-width="1.6" fill="none"/></g></g>` : ''}
+      </g>`;
+    });
+    $('#map').innerHTML = `<svg class="map-svg" id="map-svg" viewBox="0 0 ${w} ${h}" style="--ar:${w}/${h};width:min(100%, calc((100dvh - ${phone.matches ? 130 : 170}px) * ${(w / h).toFixed(3)}))">${s}</svg>`;
+    $$('#map .isl').forEach(g => {
+      const go = () => {
+        const ii = +g.dataset.i;
+        Sound.init();
+        if (!islandOpen(ii)) { Sound.nope(); mapTip(ii); return; }
+        Sound.whoosh(); zoomTo(ii);
+      };
+      g.addEventListener('click', go);
+      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
     });
     updateTotals();
+  }
+
+  let tipT;
+  function mapTip(ii) {
+    const isl = ISLANDS[ii], from = LEVELS.find(l => l.id === isl.after), tip = $('#map-tip');
+    tip.innerHTML = `🔒 Pour construire le pont vers <b>${isl.short}</b>, termine l'étape « ${from.title} » de l'île <b>${from.island.short}</b>.`;
+    tip.hidden = false; tip.classList.remove('pop'); void tip.offsetWidth; tip.classList.add('pop');
+    clearTimeout(tipT); tipT = setTimeout(() => tip.hidden = true, 4000);
+  }
+
+  function zoomTo(ii) {
+    const L = MAP[mapKind], [x, y] = L.pos[ISLANDS[ii].id], svg = $('#map-svg');
+    svg.style.transformOrigin = `${x / L.w * 100}% ${y / L.h * 100}%`;
+    svg.classList.add('zoom');
+    setTimeout(() => showIsland(ii), 520);
+  }
+
+  function showMap(from = null) {
+    currentIsland = null;
+    $('#island-view').hidden = true;
+    $('#map-view').hidden = false;
+    renderMap();
+    if (from !== null) {      // on « dézoome » depuis l'île qu'on quitte
+      const L = MAP[mapKind], [x, y] = L.pos[ISLANDS[from].id], svg = $('#map-svg');
+      svg.style.transformOrigin = `${x / L.w * 100}% ${y / L.h * 100}%`;
+      svg.classList.add('zoom', 'instant');
+      requestAnimationFrame(() => requestAnimationFrame(() => svg.classList.remove('zoom', 'instant')));
+    }
+  }
+
+  /* ---------- une île : le chemin des étapes ---------- */
+  function stoneHTML(li, qi, k, nxt) {
+    const level = LEVELS[li], q = level.questions[qi];
+    const open = isUnlocked(li, qi), stars = save.stars[q.id] || 0;
+    const boss = !!level.bossTime && qi === level.questions.length - 1;
+    const isNext = nxt && nxt[1] === li && nxt[2] === qi;
+    const ic = !open ? '🔒' : boss ? '👑' : { atom: '⚛️', build: '🔧', eq: '⚗️' }[q.type];
+    return `<button class="stone t-${q.type}${boss ? ' boss' : ''}${stars ? ' done' : ''}${isNext ? ' next' : ''}" data-li="${li}" data-qi="${qi}" style="--k:${k}" ${open ? '' : 'disabled'}>
+      <span class="st-disc">${ic}${isNext ? '<i class="st-pearl"></i>' : ''}</span>
+      <span class="st-text"><b>${q.name}</b><small>${questionLabel(q)}</small>
+        <span class="st-stars">${[0, 1, 2].map(n => `<i class="${n < stars ? 'on' : ''}">★</i>`).join('')}${save.crowns[q.id] ? ' 👑' : ''}</span></span>
+    </button>`;
+  }
+
+  function showIsland(ii) {
+    currentIsland = ii;
+    $('#map-view').hidden = true;
+    $('#map-tip').hidden = true;
+    const isl = ISLANDS[ii], v = $('#island-view'), st = islandStats(ii), nxt = nextQuestion(ii);
+    v.hidden = false;
+    v.style.setProperty('--ic', isl.color);
+    let k = 0;
+    v.innerHTML = `<div class="isl-head">
+        <button class="btn ghost" id="map-btn">🗺️ <span class="lbl">Carte</span></button>
+        <div class="isl-title"><span class="isl-emoji">${isl.emoji}</span><div><h2>${isl.name}</h2><p>${isl.about}</p></div></div>
+        <div class="isl-score">★ ${st.stars}<small>/${st.max}</small></div>
+      </div>
+      <div class="isl-path" id="isl-path"><svg class="path-line" aria-hidden="true"></svg>` +
+      isl.levels.map((li, s) => {
+        const level = LEVELS[li];
+        const done = level.questions.filter(q => save.stars[q.id]).length;
+        const open = level.questions.some((_, qi) => isUnlocked(li, qi));
+        return `<section class="stage${open ? '' : ' closed'}">
+          <div class="stage-banner">${level.icon} Étape ${s + 1} · ${level.title} <small>${done}/${level.questions.length}</small></div>
+          ${level.expert && open ? '<p class="stage-note">Ici, certains bijoux portent des breloques <span class="charm-chip plus">+</span> <span class="charm-chip minus">−</span> : il faut équilibrer les perles <b>et</b> les charges.</p>' : ''}
+          ${open ? '' : '<p class="stage-note">🔒 Termine l\'étape d\'avant pour l\'ouvrir.</p>'}
+          <div class="stones">${level.questions.map((q, qi) => stoneHTML(li, qi, k++, nxt)).join('')}</div>
+        </section>`;
+      }).join('') + '</div>';
+    $('#map-btn').addEventListener('click', () => { Sound.init(); Sound.click(); goHome(); });
+    $$('.stone', v).forEach(b => b.addEventListener('click', () => { Sound.init(); Sound.click(); startQuestion(+b.dataset.li, +b.dataset.qi); }));
+    v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
+    window.scrollTo(0, 0);
+    setTimeout(() => {
+      drawPathLine();
+      const n = $('.stone.next', v);
+      if (n && n.getBoundingClientRect().bottom > innerHeight) n.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 60);
+    updateTotals();
+  }
+
+  // le chemin en pointillés qui relie les pierres
+  function drawPathLine() {
+    const host = $('#isl-path');
+    if (!host || $('#island-view').hidden) return;
+    const svg = $('.path-line', host), box = host.getBoundingClientRect();
+    const pts = $$('.st-disc', host).map(d => { const r = d.getBoundingClientRect(); return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top]; });
+    svg.setAttribute('width', box.width); svg.setAttribute('height', box.height);
+    svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+    let d = '';
+    pts.forEach((p, i) => {
+      if (!i) { d = `M${p[0].toFixed(0)} ${p[1].toFixed(0)}`; return; }
+      const q = pts[i - 1], my = ((q[1] + p[1]) / 2).toFixed(0);
+      d += ` C${q[0].toFixed(0)} ${my} ${p[0].toFixed(0)} ${my} ${p[0].toFixed(0)} ${p[1].toFixed(0)}`;
+    });
+    svg.innerHTML = `<path d="${d}" class="pl-bg"/><path d="${d}" class="pl-dots"/>`;
   }
 
   /* =========================================================
@@ -515,23 +715,29 @@
     stopBoss();
     const level = LEVELS[li], q = level.questions[qi];
     state = { li, qi, level, q, species: [], wrong: 0, hintStep: 0, hintUsed: false, busy: false, expert: !!level.expert };
-    const boss = !level.bonus && qi === level.questions.length - 1;
-    const isBuild = q.type === 'build';
+    const boss = !!level.bossTime && qi === level.questions.length - 1;
+    const isBuild = q.type === 'build', isAtom = q.type === 'atom';
 
-    $('#level-label').innerHTML = `<span class="lbl">${level.title.replace(/^\S+\s/, '')} · ${level.bonus ? 'Défi' : 'Question'} </span>${qi + 1} / ${level.questions.length}`;
-    $('#level-name').textContent = isBuild ? `Construis : ${q.name}` : q.name;
+    $('#level-label').innerHTML = `<span class="lbl">${level.island.emoji} ${level.title} · </span>${qi + 1} / ${level.questions.length}`;
+    $('#level-name').textContent = isBuild ? `Construis : ${q.name}` : isAtom && q.mode === 'build' ? `Fabrique : ${q.name}` : q.name;
     $('#boss-bar').hidden = true;
     $('#mascot').classList.toggle('boss', boss);
     $('#check-btn').disabled = false;
-    $('#reveal-btn').hidden = isBuild;
-    $('#equation').hidden = isBuild;
+    $('#reveal-btn').hidden = isBuild || isAtom;
+    $('#count-btn').hidden = isAtom;
+    $('#equation').hidden = isBuild || isAtom;
     $('#workshop').hidden = !isBuild;
+    $('#atomlab').hidden = !isAtom;
     $('#equation').innerHTML = '';
     $('#workshop').innerHTML = '';
+    $('#atomlab').innerHTML = '';
 
     if (isBuild) {
       state.slots = q.atoms.map(([el]) => ({ el, placed: null }));
       state.elements = [...new Set(q.atoms.map(a => a[0]))];
+    } else if (isAtom) {
+      state.elements = [];
+      initAtom();
     } else {
       q.r.forEach((f, i) => state.species.push(makeSpecies(f, 'L', q.sol[i])));
       q.p.forEach((f, i) => state.species.push(makeSpecies(f, 'R', q.sol[q.r.length + i])));
@@ -542,20 +748,24 @@
 
     showScreen('game');
     if (isBuild) buildWorkshop();
+    else if (isAtom) buildAtomLab();
     else {
       $('#game-legend').innerHTML = state.elements
         .map(e => `<span class="legend-item">${beadIcon(e)}<b>${e}</b> ${ELEMENTS[e].name}</span>`).join('') +
         (state.expert ? `<span class="legend-item"><span class="charm-chip plus">+</span><span class="charm-chip minus">−</span> breloques de charge</span>` : '');
       buildEquation();
     }
-    buildCounter();
-    update(true);
+    if (isAtom) $('#counter').hidden = true;
+    else { buildCounter(); update(true); }
     setHintLabel();
 
-    const first = li === 0 && qi === 0;
-    if (first) {
+    if (isAtom && q.tuto === 1) {
+      say(`Bienvenue sur l'archipel ! 👋 Un atome, c'est un <b>noyau</b> (des protons ➕ et des neutrons) et des <b>électrons</b> ➖ qui tournent autour. ${q.clue}`);
+    } else if (isAtom) {
+      say(q.clue + (q.mode === 'build' || q.mode === 'ion' ? ' Utilise les boutons <b>+</b> et <b>−</b>.' : ' Touche la bonne réponse.'));
+    } else if (q.tuto === 1) {
       say('Bienvenue dans l\'atelier ! 👋 <b>Clique sur un dessin</b> pour découvrir ses perles. Cette équation est déjà équilibrée : clique ensuite sur <b>Vérifier</b>.');
-    } else if (li === 0 && qi === 1) {
+    } else if (q.tuto === 2) {
       say('À toi ! Utilise <b>+</b> et <b>−</b> pour changer le nombre de chaque composé. Le bouton <b>🧮 Compter les perles</b> t\'aide.');
     } else if (isBuild) {
       say(`${q.clue} <b>Touche une perle</b> pour lire sa carte, puis un cercle (ou fais-la glisser). Chaque fil doit être tenu par une « main » !`);
@@ -640,7 +850,7 @@
       prevSide = sp.side;
       const name = (Compounds.info[sp.str] || {}).name || '';
       const card = document.createElement('div');
-      const chem = Compounds.code(sp.str, state.li === 0);
+      const chem = Compounds.code(sp.str, !!state.level.island.easyNames);
       const sameName = Compounds.codeText(sp.str).toLowerCase() === name.toLowerCase();
       card.className = 'species';
       card.style.setProperty('--delay', (i * 90) + 'ms');
@@ -803,11 +1013,12 @@
   const SR = 19;   // rayon d'un emplacement
   let picked = null;
 
-  const valence = { H: 1, O: 2, N: 3, C: 4 };   // nombre de « mains »
+  const valence = { H: 1, O: 2, N: 3, C: 4, Cl: 1 };   // nombre de « mains »
   const ATOM_CARD = {
     H: 'Le plus petit et le plus léger atome de l\'Univers. Il y en a dans l\'eau.',
     O: 'Le gaz que tes poumons vont chercher : environ 1/5 de l\'air.',
     C: 'L\'atome du charbon, des mines de crayon et des diamants. La base du vivant.',
+    Cl: 'L\'atome du sel de cuisine et de l\'eau de Javel. Il n\'a qu\'une seule main.',
     N: 'Presque 4/5 de l\'air ! On en met dans les engrais. Son symbole N vient de son autre nom, « nitrogène ».',
   };
   const OFFSETS = { 1: [0], 2: [-5.5, 5.5], 3: [-10, 0, 10] };
@@ -895,7 +1106,7 @@
       <div class="model-card">
         ${Compounds.art(q.formula)}
         <div class="model-name" ${Compounds.codeText(q.formula).toLowerCase() === q.name.toLowerCase() ? 'hidden' : ''}>${q.name}</div>
-        ${Compounds.code(q.formula, state.li === 0) ? `<div class="chem-name"><em>Nom de chimiste${state.li === 0 ? '' : ' · touche les morceaux'}</em>${Compounds.code(q.formula, state.li === 0)}</div>` : ''}
+        ${Compounds.code(q.formula, !!state.level.island.easyNames) ? `<div class="chem-name"><em>Nom de chimiste${!!state.level.island.easyNames ? '' : ' · touche les morceaux'}</em>${Compounds.code(q.formula, !!state.level.island.easyNames)}</div>` : ''}
       </div>
       <div class="bench">
         <svg class="mol" viewBox="${vb.join(' ')}" style="max-width:${Math.min(560, vb[2] * 1.6)}px">${svg}</svg>
@@ -981,6 +1192,193 @@
   /* =========================================================
      COMPTEUR + BALANCE
      ========================================================= */
+  /* =========================================================
+     ATOMES : protons, neutrons, électrons
+     ========================================================= */
+  const ZT = [null, ['H', 'Hydrogène'], ['He', 'Hélium'], ['Li', 'Lithium'], ['Be', 'Béryllium'], ['B', 'Bore'], ['C', 'Carbone'], ['N', 'Azote'],
+    ['O', 'Oxygène'], ['F', 'Fluor'], ['Ne', 'Néon'], ['Na', 'Sodium'], ['Mg', 'Magnésium'], ['Al', 'Aluminium'], ['Si', 'Silicium'], ['P', 'Phosphore'],
+    ['S', 'Soufre'], ['Cl', 'Chlore'], ['Ar', 'Argon'], ['K', 'Potassium'], ['Ca', 'Calcium']];
+  const SHELLS = [2, 8, 8, 2], ORBITS = [58, 86, 112, 136];
+  const PARTS = { p: { name: 'Protons', one: 'proton', max: 20 }, n: { name: 'Neutrons', one: 'neutron', max: 22 }, e: { name: 'Électrons', one: 'électron', max: 20 } };
+  const zOf = sym => ZT.findIndex(x => x && x[0] === sym);
+  const zName = z => (ZT[z] || [])[1];
+  const vowel = w => /^[aeiouyhéè]/i.test(w);
+  const theName = w => (vowel(w) ? 'l\'' : 'le ') + w.toLowerCase();
+  const ofName = w => (vowel(w) ? 'd\'' : 'de ') + w.toLowerCase();
+  const cap1 = w => w.charAt(0).toUpperCase() + w.slice(1);
+  function shellsOf(e) { const out = []; let left = e; for (const cap of SHELLS) { if (left <= 0) break; out.push(Math.min(cap, left)); left -= cap; } return out; }
+  function handsOf(z) { const sh = shellsOf(z); return SHELLS[sh.length - 1] - sh[sh.length - 1]; }
+  const partIcon = t => `<svg viewBox="-10 -10 20 20" class="part-ic"><circle r="8.5" fill="url(#g-${t})"/>${t === 'n' ? '' : `<text y="3.8">${t === 'p' ? '+' : '−'}</text>`}</svg>`;
+
+  // le dessin : noyau de perles + anneaux d'électrons qui tournent
+  function atomSVG(p, n, e, { slots = true } = {}) {
+    const sh = shellsOf(e);
+    let s = '';
+    for (let k = 0; k < Math.max(sh.length, 1); k++) {
+      const R = ORBITS[k], cap = SHELLS[k], m = sh[k] || 0;
+      let g = '';
+      for (let j = 0; j < cap; j++) {
+        const a = -Math.PI / 2 + j * 2 * Math.PI / cap, x = (R * Math.cos(a)).toFixed(1), y = (R * Math.sin(a)).toFixed(1);
+        if (j < m) g += `<g class="el" transform="translate(${x} ${y})"><circle r="8" fill="url(#g-e)"/><text y="3.8">−</text></g>`;
+        else if (slots) g += `<circle class="slot-e" cx="${x}" cy="${y}" r="5"/>`;
+      }
+      s += `<circle class="orbit" r="${R}"/><g><animateTransform attributeName="transform" type="rotate" from="0" to="${k % 2 ? -360 : 360}" dur="${16 + k * 8}s" repeatCount="indefinite"/>${g}</g>`;
+    }
+    const order = [];
+    let pi = 0, ni = 0;
+    for (let k = 0; k < p + n; k++) {
+      if (ni >= n || (pi < p && pi * n <= ni * p)) { order.push('p'); pi++; } else { order.push('n'); ni++; }
+    }
+    let nuc = order.length ? '' : '<circle class="slot-nuc" r="14"/>';
+    const rb = order.length <= 20 ? 9 : 7;      // perles plus grosses pour les petits noyaux
+    for (let k = order.length - 1; k >= 0; k--) {
+      const a = k * 2.39996, r = rb * .95 * Math.sqrt(k);
+      nuc += `<g transform="translate(${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)})"><circle r="${rb}" fill="url(#g-${order[k]})"/>${order[k] === 'p' ? `<text y="3.6" style="font-size:${rb + 3}px">+</text>` : ''}</g>`;
+    }
+    return `<svg class="atom-svg" viewBox="-150 -150 300 300">${s}<g class="nucleus">${nuc}</g></svg>`;
+  }
+
+  function initAtom() {
+    const q = state.q, Z = zOf(q.el);
+    state.target = { p: Z, n: q.A - Z, e: Z - q.charge };
+    state.atom = q.mode === 'build' ? { p: 0, n: 0, e: 0 } : { p: Z, n: q.A - Z, e: Z };
+    state.locked = q.mode === 'build' ? [] : q.mode === 'ion' ? ['p', 'n'] : ['p', 'n', 'e'];
+    state.answer = q.mode === 'who' ? q.el : q.mode === 'hands' ? handsOf(Z) : null;
+  }
+
+  function buildAtomLab() {
+    const q = state.q, lab = $('#atomlab');
+    const choice = q.mode === 'who' || q.mode === 'hands';
+    const goal = {
+      build: `🎯 À fabriquer : <b>${q.name}</b>`,
+      ion: `🎯 Transforme-le en ion <b>${q.el}<sup>${chargeLabel(q.charge)}</sup></b>`,
+      who: '❓ <b>Qui suis-je ?</b> Mon nombre de protons est mon numéro dans la frise.',
+      hands: '✋ <b>Combien de mains ?</b> Combien d\'électrons manque-t-il sur mon dernier anneau ?',
+    }[q.mode];
+    lab.innerHTML = `<div class="atom-goal">${goal}</div>
+      <div class="atom-main">
+        <div class="atom-stage" id="atom-stage"></div>
+        <div class="atom-side">
+          <div class="atom-id" id="atom-id"></div>
+          <div class="atom-rows">${['p', 'n', 'e'].map(t => {
+            const lock = state.locked.includes(t);
+            return `<div class="prow p-${t}${lock ? ' locked' : ''}" data-part="${t}">${partIcon(t)}<span class="pname">${PARTS[t].name}</span>
+              ${lock ? '' : `<button class="pbtn minus" data-d="-1" aria-label="Retirer un ${PARTS[t].one}">−</button>`}
+              <b class="pnum">0</b>
+              ${lock ? '<span class="plock">🔒</span>' : `<button class="pbtn plus" data-d="1" aria-label="Ajouter un ${PARTS[t].one}">+</button>`}</div>`;
+          }).join('')}</div>
+        </div>
+      </div>
+      ${choice ? `<div class="atom-choices">${q.choices.map(c => `<button class="btn achoice" data-c="${c}">${q.mode === 'who' ? `${zName(zOf(c))} <small>(${c})</small>` : `${c} main${c > 1 ? 's' : ''}`}</button>`).join('')}</div>` : ''}
+      <div class="frise">${ZT.slice(1).map(([sym, name], i) => `<button class="fz" data-z="${i + 1}" title="${name}" style="--fc:${(ELEMENTS[sym] || {}).color || '#cfc4e6'}"><small>${i + 1}</small>${sym}</button>`).join('')}</div>`;
+    $$('.pbtn', lab).forEach(b => b.addEventListener('click', () => changePart(b.closest('.prow').dataset.part, +b.dataset.d)));
+    $$('.achoice', lab).forEach(b => b.addEventListener('click', () => answerAtom(b)));
+    $$('.fz', lab).forEach(f => f.addEventListener('click', () => {
+      Sound.init(); Sound.pop(2);
+      const z = +f.dataset.z;
+      say(`N°${z} : <b>${zName(z)}</b> (${ZT[z][0]}). Il a ${z} proton${z > 1 ? 's' : ''} dans son noyau.`);
+    }));
+    $('#game-legend').innerHTML = ['p', 'n', 'e'].map(t => `<span class="legend-item">${partIcon(t)} ${PARTS[t].name}</span>`).join('');
+    refreshAtom(true);
+  }
+
+  function refreshAtom(quiet = false) {
+    const { p, n, e } = state.atom, hide = state.q.mode === 'who', charge = p - e;
+    $('#atom-stage').innerHTML = atomSVG(p, n, e);
+    $('#atom-id').innerHTML = `<div class="aid-sym">${hide ? '?' : p ? ZT[p][0] + (charge ? `<sup>${chargeLabel(charge)}</sup>` : '') : '·'}</div>
+      <div class="aid-name">${hide ? 'Mystère…' : p ? zName(p) : 'pas encore d\'atome'}</div>
+      <div class="aid-row"><span>Masse</span><b>${p + n}</b></div>
+      <div class="aid-row"><span>Charge</span><b class="${charge > 0 ? 'pos' : charge < 0 ? 'neg' : ''}">${fmtCharge(charge)}</b></div>`;
+    ['p', 'n', 'e'].forEach(t => setNum($(`#atomlab .prow[data-part="${t}"] .pnum`), state.atom[t], quiet));
+    $$('#atomlab .fz').forEach(f => f.classList.toggle('on', !hide && +f.dataset.z === p));
+  }
+
+  function changePart(t, d) {
+    if (state.busy || state.locked.includes(t)) return;
+    Sound.init();
+    const v = state.atom[t] + d;
+    if (v < 0 || v > PARTS[t].max) { Sound.nope(); return; }
+    state.atom[t] = v;
+    if (d > 0) Sound.pop(t === 'e' ? 4 : 2); else Sound.unpop();
+    refreshAtom();
+    if (t === 'p' && v && state.q.mode === 'build') say(`${v} proton${v > 1 ? 's' : ''} : c'est un atome ${ofName(zName(v))} !${v === state.target.p ? ' ✨' : ''}`);
+  }
+
+  function answerAtom(btn) {
+    if (state.busy || btn.disabled) return;
+    Sound.init();
+    if (String(state.answer) === btn.dataset.c) { btn.classList.add('right'); win(); return; }
+    state.wrong++;
+    Sound.error();
+    btn.disabled = true; btn.classList.add('wrong'); shake(btn);
+    const c = btn.dataset.c;
+    let msg = state.q.mode === 'who'
+      ? `Ce n'est pas moi ! ${cap1(theName(zName(zOf(c))))} a ${zOf(c)} protons. Compte bien les miens.`
+      : 'Pas tout à fait : compte les petites places vides sur mon <b>dernier</b> anneau (le plus grand).';
+    if (state.wrong >= 2 && !state.hintUsed) msg += ' Tu peux demander un 💡 indice.';
+    say(msg, 'sad');
+  }
+
+  function checkAtom() {
+    const q = state.q, a = state.atom, t = state.target;
+    if (q.mode === 'who' || q.mode === 'hands') { say('Touche la bonne réponse en dessous 👇', 'oh'); return; }
+    if (a.p === t.p && a.n === t.n && a.e === t.e) { win(); return; }
+    state.wrong++;
+    Sound.error();
+    shake($('#atom-stage'));
+    const name = zName(t.p);
+    let msg;
+    if (a.p !== t.p) msg = a.p ? `Avec ${a.p} proton${a.p > 1 ? 's' : ''}, ton atome est un atome ${ofName(zName(a.p))}. ${cap1(theName(name))} est le n°${t.p} de la frise.` : 'Il faut d\'abord des <b>protons</b> au centre !';
+    else if (a.n !== t.n) msg = `C'est bien un atome ${ofName(name)} ! Mais sa masse fait ${a.p + a.n} au lieu de ${q.A}. Masse = protons + neutrons.`;
+    else msg = q.mode === 'ion'
+      ? `Ta charge est ${fmtCharge(a.p - a.e)}, il faut ${fmtCharge(q.charge)}. Chaque électron en moins donne +1, chaque électron en plus donne −1.`
+      : `Ton atome a une charge ${fmtCharge(a.p - a.e)}. Un atome tout simple a <b>autant d'électrons que de protons</b>.`;
+    if (state.wrong >= 3 && !state.hintUsed) msg += ' Tu peux demander un 💡 indice.';
+    say(msg, 'sad');
+  }
+
+  // indices : 2 gratuits pour réfléchir, puis un coup de pouce (−1★)
+  function atomHint() {
+    const q = state.q, a = state.atom, t = state.target, Z = t.p, name = zName(Z);
+    const choice = q.mode === 'who' || q.mode === 'hands';
+    if (!choice && a.p === t.p && a.n === t.n && a.e === t.e) { say('Tout est déjà parfait ! Clique sur <b>Vérifier ✨</b>', 'happy'); return; }
+    const step = state.hintStep++, sh = shellsOf(Z);
+    if (step === 0) {
+      say(q.mode === 'who' ? '🔎 Compte les perles <b>+</b> de mon noyau (ou lis le nombre de protons), puis cherche ce numéro dans la frise.'
+        : q.mode === 'hands' ? `🔎 Mon dernier anneau peut porter ${SHELLS[sh.length - 1]} électrons. Les petits ronds vides sont les places libres.`
+        : q.mode === 'ion' ? `🔎 Un ion ${q.charge > 0 ? 'positif a <b>perdu</b>' : 'négatif a <b>gagné</b>'} des électrons. Les protons, eux, ne bougent jamais.`
+        : `🔎 ${cap1(theName(name))} est le n°${Z} de la frise : il a <b>${Z} proton${Z > 1 ? 's' : ''}</b>.`, 'oh');
+    } else if (step === 1) {
+      say(q.mode === 'who' ? `📐 J'ai ${a.p} protons : cherche le n°${a.p} dans la frise !`
+        : q.mode === 'hands' ? `📐 Il y a ${sh[sh.length - 1]} électrons sur ${SHELLS[sh.length - 1]} places. Combien de places restent vides ?`
+        : q.mode === 'ion' ? `📐 Charge = protons − électrons. Avec ${Z} protons, combien d'électrons pour faire ${fmtCharge(q.charge)} ?`
+        : `📐 Masse ${q.A} = ${Z} protons + … neutrons. Et autant d'électrons que de protons !`, 'oh');
+    } else {
+      state.hintUsed = true;
+      if (choice) {
+        $$('#atomlab .achoice:not(:disabled)').filter(b => b.dataset.c !== String(state.answer)).slice(0, 2).forEach(b => { b.disabled = true; b.classList.add('out'); });
+        Sound.unpop();
+        say('🧹 J\'ai retiré des mauvaises réponses !', 'oh');
+      } else {
+        const k = ['p', 'n', 'e'].find(x => a[x] !== t[x]);
+        state.atom[k] = t[k];
+        Sound.pop(3);
+        refreshAtom();
+        say(`Psst… 🤫 il faut <b>${t[k]} ${PARTS[k].name.toLowerCase()}</b> !`, 'oh');
+      }
+    }
+    setHintLabel();
+  }
+
+  async function glowAtom() {
+    const svg = $('#atom-stage .atom-svg');
+    svg.classList.add('win');
+    Sound.whoosh();
+    const [x, y] = centerOf(svg);
+    FX.burst(x, y, { n: 30, speed: 7, size: [2, 5], colors: ['#ff5a76', '#4fb0ff', '#fff'], shapes: ['spark', 'star'] });
+    await sleep(1300);
+  }
+
   const rowVars = e => {
     const col = ELEMENTS[e].color;
     return `--c:${col};--cl:${mix(col, '#ffffff', .75)};--cd:${mix(col, '#000000', .5)}`;
@@ -1047,6 +1445,7 @@
   const countBy = list => list.reduce((o, e) => (o[e] = (o[e] || 0) + 1, o), {});
 
   function update(quiet = false) {
+    if (state.q.type === 'atom') return;
     if (state.q.type === 'build') {
       const have = countBy(state.slots.map(s => s.placed).filter(Boolean));
       const need = countBy(state.slots.map(s => s.el));
@@ -1107,6 +1506,7 @@
     if (state.busy) return;
     Sound.init();
     if (state.q.type === 'build') { checkBuild(); return; }
+    if (state.q.type === 'atom') { checkAtom(); return; }
     const { L, R, qL, qR } = tally();
     const bad = state.elements.filter(e => L[e] !== R[e]);
     const badCharge = state.expert && qL !== qR;
@@ -1142,8 +1542,8 @@
      INDICE
      ========================================================= */
   function setHintLabel() {
-    const free = state.q.type === 'build' && state.hintStep < 3;
-    $('#hint-btn').innerHTML = `💡 <span class="lbl">Indice</span> <small>(${free ? `${state.hintStep + 1}/3 gratuit` : '−1★'})</small>`;
+    const n = { build: 3, atom: 2 }[state.q.type] || 0, free = state.hintStep < n;
+    $('#hint-btn').innerHTML = `💡 <span class="lbl">Indice</span> <small>(${free ? `${state.hintStep + 1}/${n} gratuit` : '−1★'})</small>`;
   }
 
   // construction : devinette, puis forme, puis tri des perles, puis une perle posée
@@ -1175,6 +1575,7 @@
     if (state.busy) return;
     Sound.init();
     if (state.q.type === 'build') { buildHint(); return; }
+    if (state.q.type === 'atom') { atomHint(); return; }
     const i = state.species.findIndex(sp => sp.coef !== sp.sol);
     if (i < 0) { say('Tout est déjà parfait ! Clique sur <b>Vérifier ✨</b>', 'happy'); return; }
     state.hintUsed = true;
@@ -1265,7 +1666,7 @@
 
   async function win() {
     const mine = state, q = state.q;
-    const isBuild = q.type === 'build';
+    const isBuild = q.type === 'build', isAtom = q.type === 'atom';
     state.busy = true;
     $('#check-btn').disabled = true;
     const crown = !!bossTimer;      // chrono encore en cours
@@ -1274,6 +1675,10 @@
     if (isBuild) {
       say(`Magnifique ! Tu as fabriqué une molécule de <b>${q.name}</b> 🎉`, 'happy');
       await glowMolecule();
+    } else if (isAtom) {
+      say({ build: `Bravo ! Tu as fabriqué un atome ${ofName(q.name)} ⚛️`, ion: `Bravo ! Voici l'ion ${q.el}<sup>${chargeLabel(q.charge)}</sup> ⚡`,
+        who: `Bien trouvé : je suis ${theName(zName(state.target.p))} ! 🎉`, hands: `Exactement : ${state.answer} main${state.answer > 1 ? 's' : ''} ! 🎉` }[q.mode], 'happy');
+      await glowAtom();
     } else {
       say('Équilibré ! 🎉 Regarde : les perles <b>changent juste de bijou</b>… aucune ne disparaît !', 'happy');
       if (revealAll()) await sleep(1500);
@@ -1283,8 +1688,8 @@
 
     Sound.win();
     $$('#equation .jewel').forEach((j, k) => { j.style.setProperty('--cd', (k * 50) + 'ms'); j.classList.remove('celebrate'); void j.offsetWidth; j.classList.add('celebrate'); });
-    const cols = state.elements.map(e => ELEMENTS[e].color).concat(['#ff6fb5', '#ffd23f']);
-    const [cx, cy] = centerOf(isBuild ? $('#workshop .mol') : $('#scale'));
+    const cols = (isAtom ? ['#ff5a76', '#4fb0ff', '#c9c3dc'] : state.elements.map(e => ELEMENTS[e].color)).concat(['#ff6fb5', '#ffd23f']);
+    const [cx, cy] = centerOf(isBuild ? $('#workshop .mol') : isAtom ? $('#atom-stage') : $('#scale'));
     FX.burst(cx, cy, { n: 60, speed: 12, size: [4, 9], colors: cols });
     FX.burst(innerWidth * .2, innerHeight * .6, { n: 30, speed: 13, size: [4, 8], colors: cols, spread: 1, angle: -Math.PI / 2.6 });
     FX.burst(innerWidth * .8, innerHeight * .6, { n: 30, speed: 13, size: [4, 8], colors: cols, spread: 1, angle: -Math.PI / 1.6 });
@@ -1296,46 +1701,54 @@
     if (state.wrong >= 2) { stars--; notes.push(`${state.wrong} essais ratés`); }
     stars = Math.max(1, stars);
     const id = qid(state.li, state.qi);
+    const path = islandPath(islandOf(state.li));
+    const nx = path[path.findIndex(([l, k]) => l === state.li && k === state.qi) + 1];
+    const openBefore = ISLANDS.map((_, i) => islandOpen(i)), nxBefore = !!nx && isUnlocked(...nx);
     save.stars[id] = Math.max(save.stars[id] || 0, stars);
     if (crown) save.crowns[id] = 1;
     const news = compoundsOf(q).filter(f => !save.collection[f]);
     news.forEach(f => save.collection[f] = 1);
     rememberOpen();
     updateTotals();
+    const unlocks = { nx, stage: !!nx && nx[0] !== state.li && !nxBefore && isUnlocked(...nx), islands: ISLANDS.filter((_, i) => !openBefore[i] && islandOpen(i)) };
 
     await sleep(1300);
     if (state !== mine) return;
-    const g = isBuild ? 1 : state.species.map(s => s.coef).reduce(gcd);
-    showWin(stars, notes, g, crown, news);
+    const g = isBuild || isAtom ? 1 : state.species.map(s => s.coef).reduce(gcd);
+    showWin(stars, notes, g, crown, news, unlocks);
   }
 
-  function showWin(stars, notes, g, crown, news) {
+  function showWin(stars, notes, g, crown, news, unlocks) {
     const modal = $('#win-modal');
-    const q = state.q, isBuild = q.type === 'build';
+    const q = state.q, isBuild = q.type === 'build', isAtom = q.type === 'atom', t = state.target;
     const titles = ['Bravo !', 'Super !', 'Génial !', 'Magnifique !', 'Bien joué !', 'Trop fort !'];
     $('.win-title', modal).textContent = crown ? 'Boss vaincu ! 👑' : titles[(Math.random() * titles.length) | 0];
     const side = s => state.species.filter(sp => sp.side === s)
       .map(sp => (sp.coef > 1 ? `<span class="c">${sp.coef}</span> ` : '') + formulaHTML(sp.str)).join(' + ');
-    $('#win-eq').innerHTML = isBuild
+    $('#win-eq').innerHTML = isAtom
+      ? (q.mode === 'who' ? `<span class="c">${zName(t.p)}</span> : n°${t.p}, donc ${t.p} protons`
+        : q.mode === 'hands' ? `${zName(t.p)} : <span class="c">${state.answer}</span> main${state.answer > 1 ? 's' : ''}`
+        : `${t.p} protons + ${t.n} neutrons + ${t.e} électrons = <span class="c">${q.mode === 'ion' ? `${q.el}<sup>${chargeLabel(q.charge)}</sup>` : `${zName(t.p)} ${q.A}`}</span>`)
+      : isBuild
       ? `${q.name} = <span class="c">${formulaHTML(q.formula)}</span>${Compounds.code(q.formula, true)}`
       : `${side('L')} → ${side('R')}`;
     let note = notes.length ? `(${notes.join(', ')})` : 'Parfait, du premier coup ! 🌟';
     if (g > 1) note += `<br>Astuce : tous tes nombres se divisent par ${g}, tu aurais pu faire plus simple !`;
     if (news.length) note += `<br>💎 Nouveau dans ton coffret : <b>${news.map(f => Compounds.info[f].name).join(', ')}</b>`;
-    const lastOfLevel = state.qi === state.level.questions.length - 1;
-    const nextLevel = LEVELS[state.li + 1];
-    if (lastOfLevel && !state.level.bonus && nextLevel && !nextLevel.bonus && isUnlocked(state.li + 1, 0)) note += `<br><b>🔓 ${nextLevel.title} débloqué !</b>`;
+    if (unlocks.stage) note += `<br><b>🔓 Étape suivante : ${LEVELS[unlocks.nx[0]].title} !</b>`;
+    if (unlocks.islands.length) note += `<br><b>🌉 Nouveau pont vers : ${unlocks.islands.map(i => i.emoji + ' ' + i.short).join(', ')} !</b>`;
     $('#win-note').innerHTML = note;
     $('#win-fact').textContent = ' ' + q.fact;
 
     const sceneHost = $('#win-scene');
-    const draw = () => sceneHost.innerHTML = isBuild ? `<div class="scene art-scene">${Compounds.art(q.formula)}</div>` : Scenes.render(q.scene);
+    const draw = () => sceneHost.innerHTML = isAtom ? `<div class="scene art-scene atom-scene">${atomSVG(t.p, t.n, t.e, { slots: q.mode === 'hands' })}</div>` : isBuild ? `<div class="scene art-scene">${Compounds.art(q.formula)}</div>` : Scenes.render(q.scene);
     draw();
     sceneHost.onclick = () => { Sound.click(); draw(); };
 
     const nextBtn = $('#next-btn');
-    nextBtn.hidden = !!state.level.bonus || (lastOfLevel && !(nextLevel && !nextLevel.bonus && isUnlocked(state.li + 1, 0)));
-    nextBtn.textContent = lastOfLevel ? 'Niveau suivant ➜' : 'Question suivante ➜';
+    state.next = unlocks.nx && isUnlocked(...unlocks.nx) ? unlocks.nx : null;
+    nextBtn.hidden = !state.next;
+    nextBtn.textContent = state.next && state.next[0] !== state.li ? 'Étape suivante ➜' : 'Question suivante ➜';
     const starEls = $$('.star', modal);
     starEls.forEach(s => s.classList.remove('on'));
     modal.hidden = false;
@@ -1376,16 +1789,6 @@
       });
       grid.appendChild(b);
     });
-    const bi = LEVELS.findIndex(l => l.bonus), list = $('#bonus-list');
-    list.innerHTML = '';
-    LEVELS[bi].questions.forEach((q, qi) => {
-      const stars = save.stars[qid(bi, qi)] || 0;
-      const b = document.createElement('button');
-      b.className = 'btn bonus';
-      b.innerHTML = `🔧 ${q.name} <small>${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</small>`;
-      b.addEventListener('click', () => { Sound.click(); $('#coffret-modal').hidden = true; closeWin(); startQuestion(bi, qi); });
-      list.appendChild(b);
-    });
     $('#coffret-title').textContent = `💎 Mon coffret · ${ALL_COMPOUNDS.filter(f => save.collection[f]).length} / ${ALL_COMPOUNDS.length}`;
     $('#coffret-modal').hidden = false;
   }
@@ -1421,14 +1824,13 @@
       update(true);
       fitScreen();
     });
-    $('#back-btn').addEventListener('click', () => { Sound.init(); Sound.click(); goHome(); });
+    $('#back-btn').addEventListener('click', () => { Sound.init(); Sound.click(); goIsland(islandOf(state.li)); });
     $('#logo-btn').addEventListener('click', goHome);
     $('#replay-btn').addEventListener('click', () => { closeWin(); startQuestion(state.li, state.qi); });
-    $('#levels-btn').addEventListener('click', goHome);
+    $('#levels-btn').addEventListener('click', () => goIsland(islandOf(state.li)));
     $('#next-btn').addEventListener('click', () => {
       closeWin();
-      if (state.qi + 1 < state.level.questions.length) startQuestion(state.li, state.qi + 1);
-      else startQuestion(state.li + 1, 0);
+      if (state.next) startQuestion(...state.next);
     });
     const sb = $('#sound-btn');
     const syncSound = () => sb.textContent = save.muted ? '🔇' : '🔊';
@@ -1457,7 +1859,7 @@
     let resizeT;
     addEventListener('resize', () => {
       clearTimeout(resizeT);
-      resizeT = setTimeout(() => { fitCodes(); fitScreen(); if (state) state.species.forEach(sp => sp.card && sp.card.isConnected && fitJewels(sp)); }, 150);
+      resizeT = setTimeout(() => { fitCodes(); fitScreen(); if (!$('#screen-home').hidden) { if (currentIsland === null) { if (mapKind !== (phone.matches ? 'tall' : 'wide')) renderMap(); } else drawPathLine(); } if (state) state.species.forEach(sp => sp.card && sp.card.isConnected && fitJewels(sp)); }, 150);
     });
     document.addEventListener('click', e => {
       const tok = e.target.closest('.tok');
@@ -1475,7 +1877,7 @@
       if (e.key !== 'Escape') return;
       if (!resetModal.hidden) resetModal.hidden = true;
       else if (!coffret.hidden) coffret.hidden = true;
-      else if (!$('#win-modal').hidden) goHome();
+      else if (!$('#win-modal').hidden) goIsland(islandOf(state.li));
     });
   }
 
@@ -1484,7 +1886,15 @@
     const ids = LEVELS.flatMap(l => l.questions.map(q => q.id));
     ids.forEach((id, i) => { if (!id || ids.indexOf(id) !== i) console.error(`Identifiant de question manquant ou en double : ${id}`); });
     LEVELS.forEach((level, li) => level.questions.forEach((q, qi) => {
-      const bad = msg => console.error(`Niveau ${li + 1}, question ${qi + 1} : ${msg}`);
+      const bad = msg => console.error(`${level.id}, question ${qi + 1} (${q.id}) : ${msg}`);
+      if (q.type === 'atom') {
+        const Z = zOf(q.el);
+        if (Z < 1) bad('élément inconnu ' + q.el);
+        else if (q.A < Z || q.A - Z > PARTS.n.max || Z - q.charge < 0 || Z - q.charge > PARTS.e.max) bad('atome impossible');
+        else if (q.mode === 'who' && !q.choices.includes(q.el)) bad('la bonne réponse manque');
+        else if (q.mode === 'hands' && !q.choices.includes(handsOf(Z))) bad('la bonne réponse manque');
+        return;
+      }
       compoundsOf(q).forEach(f => { if (!Compounds.has(f) || !Compounds.info[f]) bad('pas de dessin ou de fiche pour ' + f); });
       if (q.type === 'build') {
         const a = countBy(q.atoms.map(x => x[0])), b = countBy(parseSpecies(q.formula).atoms);
@@ -1505,7 +1915,7 @@
         return Object.keys({ ...cnt.L, ...cnt.R }).every(e => cnt.L[e] === cnt.R[e]) && ch.L === ch.R;
       };
       if (!balanced(q.sol)) bad('solution mal équilibrée');
-      if ((li || qi) && balanced(q.start || q.sol.map(() => 1))) bad('déjà équilibrée au départ');
+      if (q.tuto !== 1 && balanced(q.start || q.sol.map(() => 1))) bad('déjà équilibrée au départ');
     }));
   }
 
@@ -1515,5 +1925,5 @@
   wire();
   selfTest();
   rememberOpen();
-  buildHome();
+  showMap();
 })();

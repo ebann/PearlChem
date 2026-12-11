@@ -29,44 +29,26 @@
   <main>
     <!-- ====== ACCUEIL ====== -->
     <section id="screen-home" class="screen">
-      <div class="hero">
-        <h1 class="title">L'Atelier des <span class="shine-text">Perles</span></h1>
-        <p class="subtitle">Équilibre les équations chimiques en fabriquant des bijoux de perles !</p>
-        <div class="hero-jewels" id="hero-jewels"></div>
+      <div id="map-view">
+        <div class="map-head">
+          <h1 class="title">L'archipel des <span class="shine-text">Perles</span></h1>
+          <p class="subtitle">Atomes, molécules et réactions : touche une île pour l'explorer !</p>
+        </div>
+        <div class="map" id="map"></div>
+        <footer class="foot">
+          Fait avec 💖 et beaucoup de perles · Ta progression est sauvegardée sur cet appareil.
+          <div><button class="btn ghost reset-all" id="reset-all-btn">🗑️ Recommencer à zéro</button></div>
+        </footer>
       </div>
-
-      <div class="howto">
-        <div class="howto-card">
-          <div class="howto-num">1</div>
-          <h3>Une perle = un atome</h3>
-          <p>Chaque couleur, c'est un élément chimique différent.</p>
-          <div class="legend" id="home-legend"></div>
-        </div>
-        <div class="howto-card">
-          <div class="howto-num">2</div>
-          <h3>Un bijou = une molécule</h3>
-          <p>Bagues, boucles d'oreilles, bracelets et colliers sont des assemblages de perles.</p>
-        </div>
-        <div class="howto-card">
-          <div class="howto-num">3</div>
-          <h3>Équilibre !</h3>
-          <p>Ajoute des bijoux avec <b>+</b> et <b>−</b> pour avoir <b>autant de perles de chaque couleur</b> à gauche et à droite.</p>
-          <p class="quote">« Rien ne se perd, rien ne se crée, tout se transforme. » — Lavoisier</p>
-        </div>
-      </div>
-
-      <div id="levels"></div>
-      <footer class="foot">
-        Fait avec 💖 et beaucoup de perles · Ta progression est sauvegardée sur cet appareil.
-        <div><button class="btn ghost reset-all" id="reset-all-btn">🗑️ Recommencer à zéro</button></div>
-      </footer>
+      <div id="island-view" class="island-view" hidden></div>
+      <div class="map-tip" id="map-tip" hidden></div>
     </section>
 
     <!-- ====== JEU ====== -->
     <section id="screen-game" class="screen" hidden>
       <div class="game-head">
       <div class="game-top">
-        <button class="btn ghost" id="back-btn">← <span class="lbl">Niveaux</span></button>
+        <button class="btn ghost" id="back-btn">← <span class="lbl">Île</span></button>
         <div class="level-title">
           <div class="level-label" id="level-label">Niveau 1</div>
           <div class="level-name" id="level-name">…</div>
@@ -88,6 +70,7 @@
 
       <div id="equation" class="equation"></div>
       <div id="workshop" class="workshop" hidden></div>
+      <div id="atomlab" class="atomlab" hidden></div>
 
       <div id="counter" class="counter" hidden></div>
 
@@ -139,7 +122,7 @@
       <div class="fact"><b>💡 Le savais-tu ?</b><span id="win-fact"></span></div>
       <div class="modal-actions">
         <button class="btn ghost" id="replay-btn">↺ Rejouer</button>
-        <button class="btn ghost" id="levels-btn">Niveaux</button>
+        <button class="btn ghost" id="levels-btn">🏝️ L'île</button>
         <button class="btn primary" id="next-btn">Niveau suivant ➜</button>
       </div>
     </div>
@@ -152,8 +135,6 @@
       <p class="reset-text">Réussis des questions pour collectionner les composés. Clique sur l'un d'eux pour voir sa fiche.</p>
       <div class="fiche" id="fiche" hidden></div>
       <div class="coffret-grid" id="coffret-grid"></div>
-      <h3 class="bonus-title">Défis bonus : les grosses molécules</h3>
-      <div class="bonus-list" id="bonus-list"></div>
       <div class="modal-actions"><button class="btn primary" id="coffret-close">Fermer</button></div>
     </div>
   </div>

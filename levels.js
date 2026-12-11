@@ -8,6 +8,8 @@
 (() => {
   'use strict';
   const eq = (id, name, r, p, sol, scene, fact, extra = {}) => ({ id, type: 'eq', name, r, p, sol, scene, fact, ...extra });
+  // atome : mode build (fabriquer), ion (changer les électrons), who (qui suis-je ?), hands (combien de mains ?)
+  const atom = (id, mode, el, A, name, clue, fact, extra = {}) => ({ id, type: 'atom', mode, el, A, name, clue, fact, charge: 0, ...extra });
   const build = (id, formula, name, clue, atoms, bonds, fact) => ({ id, type: 'build', formula, name, clue, atoms, bonds, fact });
 
   /* ---------- Niveau 1 ---------- */
@@ -133,6 +135,51 @@
       'Méthane, éthane, propane… on ajoute à chaque fois un carbone et deux hydrogènes à la chaîne.'),
   ];
 
+  /* ---------- Au cœur des atomes ---------- */
+  const ATOMS = [
+    atom('p1', 'build', 'H', 1, 'Hydrogène', 'Mets <b>1 proton</b> au centre et <b>1 électron</b> qui tourne autour.',
+      'L\'hydrogène est l\'atome le plus simple de tous. Environ 9 atomes sur 10 dans l\'Univers sont des hydrogènes !'),
+    atom('p2', 'build', 'O', 16, 'Oxygène 16', 'L\'oxygène est le n°8 de la frise. Sa masse, 16, c\'est protons + neutrons.',
+      'Presque tout l\'oxygène que tu respires a 8 protons et 8 neutrons. Il a été fabriqué au cœur des étoiles !'),
+    atom('p3', 'who', 'N', 14, 'L\'atome mystère de l\'air', 'Compte mes protons, puis cherche ce numéro dans la frise.',
+      'L\'azote (n°7) forme presque 4/5 de l\'air. Ses atomes voyagent par deux : N₂.', { choices: ['C', 'N', 'O', 'H'] }),
+    atom('p4', 'hands', 'O', 16, 'Les mains de l\'oxygène', 'Mon dernier anneau a 8 places. Combien sont vides ?',
+      'Il manque 2 électrons à l\'oxygène : il s\'accroche à ses voisins avec 2 mains. Voilà pourquoi il tient 2 hydrogènes dans H₂O !', { choices: [1, 2, 3, 4] }),
+    atom('p5', 'build', 'C', 12, 'Carbone 12', 'Le carbone est le n°6 de la frise.',
+      'Le carbone 12 est la brique de base du vivant : ton corps en contient environ 18 % !'),
+    atom('p6', 'hands', 'C', 12, 'Les mains du carbone', 'Compte les places vides sur mon dernier anneau.',
+      'Il manque 4 électrons au carbone : 4 mains ! C\'est pour ça qu\'il forme des chaînes et des millions de molécules différentes.', { choices: [1, 2, 3, 4] }),
+    atom('p7', 'build', 'C', 14, 'Carbone 14, le jumeau', 'Autant de protons que le carbone 12… mais une masse de 14.',
+      'Le carbone 14 est un « jumeau » (un isotope) un peu instable : il disparaît très lentement. En le mesurant, on date des os vieux de milliers d\'années !'),
+    atom('p8', 'build', 'Na', 23, 'Sodium 23', 'Le sodium est le n°11 de la frise.',
+      'Le sodium est un métal si mou qu\'on le coupe au couteau… et il explose au contact de l\'eau !'),
+    atom('p9', 'ion', 'Na', 23, 'Le sodium devient Na⁺', 'Le sodium veut devenir l\'ion <b>Na⁺</b> : une charge +1.',
+      'Le sodium donne facilement l\'électron solitaire de son dernier anneau. Il devient Na⁺, l\'ion du sel de cuisine.', { charge: 1 }),
+    atom('p10', 'who', 'Al', 27, 'Le métal mystère', 'Compte mes protons, puis cherche ce numéro dans la frise.',
+      'L\'aluminium (n°13) est le métal le plus abondant sous nos pieds. Léger, il sert à faire des avions et des canettes.', { choices: ['Mg', 'Al', 'Na', 'Si'] }),
+    atom('p11', 'ion', 'Mg', 24, 'Le magnésium devient Mg²⁺', 'Le magnésium veut devenir l\'ion <b>Mg²⁺</b> : une charge +2.',
+      'En perdant les 2 électrons de son dernier anneau, le magnésium devient Mg²⁺. Il y en a dans les amandes et le chocolat !', { charge: 2 }),
+    atom('p12', 'build', 'Cl', 35, 'Chlore 35', 'Le chlore est le n°17 de la frise.',
+      'Le chlore pur est un gaz vert toxique… mais accroché au sodium, il donne le sel de cuisine !'),
+    atom('p13', 'ion', 'Cl', 35, 'Le chlore devient Cl⁻', 'Le chlore veut devenir l\'ion <b>Cl⁻</b> : une charge −1.',
+      'Le chlore attrape l\'électron que le sodium donne : Na⁺ et Cl⁻ s\'attirent et forment les cristaux de sel.', { charge: -1 }),
+    atom('p14', 'hands', 'Cl', 35, 'Les mains du chlore', 'Compte les places vides sur mon dernier anneau.',
+      'Il ne manque qu\'un électron au chlore : 1 seule main, comme l\'hydrogène. Ensemble, ils forment HCl.', { choices: [1, 2, 3, 4] }),
+    atom('p15', 'build', 'Ca', 40, 'Calcium 40', 'Le calcium est le n°20 de la frise.',
+      'Ton squelette contient environ 1 kg de calcium !'),
+    atom('p16', 'ion', 'Ca', 40, 'Le calcium devient Ca²⁺', 'Le calcium veut devenir l\'ion <b>Ca²⁺</b> : une charge +2.',
+      'Dans ton corps, le calcium voyage sous forme d\'ions Ca²⁺ : ils aident tes muscles à se contracter et ton cœur à battre.', { charge: 2 }),
+    atom('p17', 'who', 'P', 31, 'L\'atome mystère des os', 'Compte mes protons, puis cherche ce numéro dans la frise.',
+      'Le phosphore (n°15) est dans ton ADN et dans tes os. Son nom veut dire « qui porte la lumière » : il brille dans le noir !', { choices: ['S', 'Si', 'P', 'Cl'] }),
+  ];
+
+  /* ---------- Molécules ajoutées ---------- */
+  const MORE = [
+    build('m1', 'HCl', 'Acide chlorhydrique', 'L\'acide que ton estomac fabrique pour digérer.',
+      [['H', -.6, 0], ['Cl', .6, 0]], [[0, 1, 1]],
+      'Le chlore n\'a qu\'une main, comme l\'hydrogène : un seul fil suffit. Dissous dans l\'eau, HCl devient un acide puissant.'),
+  ];
+
   /* Indices de construction : [devinette, forme]. Ils font réfléchir sans nommer les atomes. */
   const HINTS = {
     O2: ['« Di » veut dire deux. Et je suis le gaz que tes poumons vont chercher dans l\'air.', '2 perles identiques, qui se tiennent par un double fil.'],
@@ -146,15 +193,53 @@
     C2H6: ['« Éth » signale 2 atomes du charbon. Le reste : les plus légers de l\'Univers.', '2 identiques au milieu et 6 identiques autour.'],
     C2H5OH: ['C\'est un éthane (2 atomes du charbon) où s\'est glissé un atome du gaz qu\'on respire.', 'Une chaîne de 3 perles, entourée de 6 petites identiques.'],
     CH3COOH: ['J\'ai 2 atomes du charbon, 2 du gaz qu\'on respire et 4 des plus légers.', '2 identiques au centre ; l\'un tient 2 perles d\'une autre sorte, dont une par un double fil.'],
+    HCl: ['Je suis fait du gaz le plus léger de l\'Univers et d\'un atome du sel de cuisine.', '2 perles différentes, tenues par un seul fil.'],
     C3H8: ['Comme l\'éthane, mais avec un atome du charbon de plus.', 'Une chaîne de 3 identiques, entourée de 8 petites identiques.'],
   };
-  [...L1, ...L2, ...L3, ...BONUS].forEach(q => { if (q.type === 'build') q.hints = HINTS[q.formula]; });
+  [...L1, ...L2, ...L3, ...BONUS, ...MORE].forEach(q => { if (q.type === 'build') q.hints = HINTS[q.formula]; });
 
-  window.LEVELS = [
-    { id: 'a', title: '💎 Niveau 1 · Apprenti', color: '#3fb5ff', bossTime: 60, questions: L1 },
-    { id: 'b', title: '💍 Niveau 2 · Joaillier', color: '#22c97a', bossTime: 90, questions: L2 },
-    { id: 'c', title: '👑 Niveau 3 · Maître', color: '#ff9f1c', bossTime: 150, questions: L3 },
-    { id: 'x', title: '⚡ Mode Expert · Les ions', color: '#8b5cf6', bossTime: 120, expert: true, questions: X },
-    { id: 'z', title: '🔧 Défis bonus', color: '#ff6fb5', bonus: true, questions: BONUS },
+  /* ---------- L'archipel : chaque île est un thème, ses étapes montent en difficulté ----------
+     On range les questions par identifiant : déplacer une question ne change rien à la progression. */
+  const Q = {};
+  [...L1, ...L2, ...L3, ...X, ...BONUS, ...ATOMS, ...MORE].forEach(q => { if (Q[q.id]) console.error('Identifiant en double : ' + q.id); Q[q.id] = q; });
+  Object.assign(Q.a2, { tuto: 1, start: [2, 1, 2] });   // la toute première équation est déjà équilibrée
+  Q.a7.tuto = 2;
+  Q.a1.start = [2, 2, 1];
+  Q.p1.tuto = 1;
+
+  const ISLANDS = [
+    { id: 'air', name: 'Île de l\'Air et de l\'Eau', short: 'Air et Eau', emoji: '💧', color: '#3fb5ff', land: '#8fe08a', bossTime: 60, easyNames: true,
+      about: 'Hydrogène, oxygène, azote : l\'eau qu\'on boit et l\'air qu\'on respire.',
+      stages: { atom: ['p1', 'p2', 'p3', 'p4'], mol: ['a3', 'a6', 'b3', 'b6', 'c3'], reac: ['a2', 'a7', 'b4'] } },
+    { id: 'carbone', name: 'Volcan du Carbone', short: 'Carbone', emoji: '🌋', color: '#ff7a3d', land: '#b39c8c', bossTime: 150, after: 'air-mol',
+      about: 'Le feu, les gaz et les chaînes de carbone.',
+      stages: { atom: ['p5', 'p6', 'p7'], mol: ['a9', 'b9', 'c9', 'c6', 'z3', 'z1'], reac: ['a1', 'a10', 'c7', 'c4', 'c10'] } },
+    { id: 'metaux', name: 'Monts des Métaux', short: 'Métaux', emoji: '⚒️', color: '#7f8fb0', land: '#c9bba9', bossTime: 120, after: 'air-mol',
+      about: 'Rouille, forge et métaux qui changent de couleur.',
+      stages: { atom: ['p8', 'p9', 'p10', 'p11'], reac: ['a5', 'b1', 'b2', 'a8', 'c1'], ion: ['x1', 'x4', 'x2', 'x7', 'x3', 'x10'] } },
+    { id: 'acides', name: 'Marais des Sels et Acides', short: 'Sels et Acides', emoji: '🫧', color: '#9bcf3a', land: '#b8dd7c', bossTime: 120, after: 'metaux-atom',
+      about: 'Le sel, le vinaigre, le calcaire et les bulles.',
+      stages: { atom: ['p12', 'p13', 'p14'], mol: ['m1', 'z2'], reac: ['a4', 'b10', 'b7', 'b5', 'b8'], ion: ['x5', 'x9', 'x6'] } },
+    { id: 'vivant', name: 'Jardin du Vivant', short: 'Vivant', emoji: '🌿', color: '#2fbf71', land: '#6fd37e', bossTime: 90, after: 'carbone-mol',
+      about: 'Les plantes, la respiration, le pain… et tes os.',
+      stages: { atom: ['p15', 'p16', 'p17'], reac: ['c2', 'c5', 'c8'], ion: ['x8'] } },
   ];
+  const STAGES = { atom: ['⚛️', 'Les atomes'], mol: ['🔧', 'Les molécules'], reac: ['⚗️', 'Les réactions'], ion: ['⚡', 'Expert · les ions'] };
+
+  const LEVELS = [], used = new Set();
+  ISLANDS.forEach(isl => {
+    isl.levels = [];
+    Object.keys(STAGES).forEach(kind => {
+      const ids = isl.stages[kind];
+      if (!ids || !ids.length) return;
+      const questions = ids.map(id => { if (!Q[id] || used.has(id)) console.error('Question absente ou placée deux fois : ' + id); used.add(id); return Q[id]; });
+      isl.levels.push(LEVELS.length);
+      LEVELS.push({ id: isl.id + '-' + kind, kind, icon: STAGES[kind][0], title: STAGES[kind][1], island: isl, color: isl.color, expert: kind === 'ion', questions });
+    });
+    LEVELS[isl.levels[isl.levels.length - 1]].bossTime = isl.bossTime;   // la dernière question de l'île est son boss
+  });
+  Object.keys(Q).forEach(id => { if (!used.has(id)) console.error('Question rangée dans aucune île : ' + id); });
+
+  window.LEVELS = LEVELS;
+  window.ISLANDS = ISLANDS;
 })();
