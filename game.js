@@ -764,9 +764,9 @@
     } else if (isAtom) {
       say(q.clue + (q.mode === 'build' || q.mode === 'ion' ? ' Utilise les boutons <b>+</b> et <b>−</b>.' : ' Touche la bonne réponse.'));
     } else if (q.tuto === 1) {
-      say('Bienvenue dans l\'atelier ! 👋 <b>Clique sur un dessin</b> pour découvrir ses perles. Cette équation est déjà équilibrée : clique ensuite sur <b>Vérifier</b>.');
+      say('Ta première équation ! 👋 <b>Clique sur un dessin</b> pour voir ses perles, puis utilise <b>+</b> et <b>−</b> pour avoir <b>autant de perles de chaque couleur</b> à gauche et à droite.');
     } else if (q.tuto === 2) {
-      say('À toi ! Utilise <b>+</b> et <b>−</b> pour changer le nombre de chaque composé. Le bouton <b>🧮 Compter les perles</b> t\'aide.');
+      say('Astuce : le bouton <b>🧮 Compter les perles</b> compte chaque couleur des deux côtés. Rien ne se perd, rien ne se crée !');
     } else if (isBuild) {
       say(`${q.clue} <b>Touche une perle</b> pour lire sa carte, puis un cercle (ou fais-la glisser). Chaque fil doit être tenu par une « main » !`);
     } else if (boss) {
@@ -1915,7 +1915,7 @@
         return Object.keys({ ...cnt.L, ...cnt.R }).every(e => cnt.L[e] === cnt.R[e]) && ch.L === ch.R;
       };
       if (!balanced(q.sol)) bad('solution mal équilibrée');
-      if (q.tuto !== 1 && balanced(q.start || q.sol.map(() => 1))) bad('déjà équilibrée au départ');
+      if (balanced(q.start || q.sol.map(() => 1))) bad('déjà équilibrée au départ');
     }));
   }
 

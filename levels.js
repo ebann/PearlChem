@@ -202,7 +202,7 @@
      On range les questions par identifiant : déplacer une question ne change rien à la progression. */
   const Q = {};
   [...L1, ...L2, ...L3, ...X, ...BONUS, ...ATOMS, ...MORE].forEach(q => { if (Q[q.id]) console.error('Identifiant en double : ' + q.id); Q[q.id] = q; });
-  Object.assign(Q.a2, { tuto: 1, start: [2, 1, 2] });   // la toute première équation est déjà équilibrée
+  Q.a2.tuto = 1;   // première équation : la mascotte explique les + et −
   Q.a7.tuto = 2;
   Q.a1.start = [2, 2, 1];
   Q.p1.tuto = 1;
