@@ -1552,3 +1552,8 @@ html[data-vt="next"]::view-transition-new(root) { animation-name: vtNextNew; ani
 .wel-mascot svg.hop { animation: pearlieHop .5s cubic-bezier(.3, 1.6, .5, 1), logoBob 2s ease-in-out .5s infinite; }
 @keyframes pearlieHop { 40% { transform: translateY(-14px) scale(1.06, .94); } }
 @media (max-width: 600px) { .wel-talk p { font-size: 16px; } }
+
+.meet .atom-goal { font-size: 22px; padding: 10px 18px; margin-top: 18px; }
+.meet-choices { gap: 22px; margin: 10px 0; }
+.bead-choice { width: 120px; height: 120px; }
+@media (max-width: 600px) { .meet .atom-goal { font-size: 18px; } .bead-choice { width: 88px; height: 88px; } .meet-choices { gap: 12px; } }

@@ -138,14 +138,14 @@
   /* ---------- Faisons connaissance : reconnaître les perles-atomes ----------
      ask 'bead' = on montre l'atome, on retrouve sa perle ; ask 'name' = on montre une perle, on trouve son nom */
   const MEET = [
-    atom('r1', 'meet', 'H', 1, 'L\'hydrogène', 'Bienvenue sur l\'archipel ! 👋 Tout ce qui existe est fait de minuscules perles : les <b>atomes</b>. Voici le premier : l\'<b>hydrogène</b>.',
-      'L\'hydrogène est l\'atome le plus petit et le plus léger. Il y en a dans chaque goutte d\'eau !', { ask: 'bead', choices: ['O', 'H', 'C'] }),
-    atom('r2', 'meet', 'O', 16, 'L\'oxygène', 'Voici l\'<b>oxygène</b>, l\'atome du gaz que tu respires.',
-      'Ta perle d\'oxygène sera toujours rouge, avec un O. Tu la retrouveras dans l\'eau, l\'air… et le feu !', { ask: 'bead', choices: ['H', 'C', 'O'] }),
-    atom('r3', 'meet', 'C', 12, 'Le carbone', 'Voici le <b>carbone</b>, l\'atome du charbon et des mines de crayon.',
-      'Le carbone est partout dans le vivant : dans le bois, le sucre… et dans ton corps !', { ask: 'bead', choices: ['C', 'O', 'H'] }),
-    atom('r4', 'meet', 'O', 16, 'Qui est cette perle ?', 'Une perle est arrivée toute seule… Tu te souviens de son nom ?',
-      'Bravo, tu reconnais déjà les perles ! Rouge avec un O : c\'est l\'oxygène.', { ask: 'name', choices: ['H', 'O', 'C'] }),
+    atom('r1', 'meet', 'H', 1, 'Le tout premier atome', 'Bienvenue sur l\'archipel ! 👋 Tout ce qui existe est fait de minuscules perles : les <b>atomes</b>. Chaque sorte d\'atome a sa <b>couleur</b> et son <b>symbole</b>. Qui est l\'<b>hydrogène</b> ?',
+      'L\'hydrogène, c\'est la perle blanche avec un H. C\'est l\'atome le plus petit et le plus léger : il y en a dans chaque goutte d\'eau !', { ask: 'bead', choices: ['O', 'H', 'C'] }),
+    atom('r2', 'meet', 'O', 16, 'L\'atome qu\'on respire', 'L\'<b>oxygène</b>, c\'est l\'atome du gaz que tu respires. Retrouve sa perle !',
+      'L\'oxygène, c\'est la perle rouge avec un O. Tu la retrouveras dans l\'eau, dans l\'air… et dans le feu !', { ask: 'bead', choices: ['H', 'C', 'O'] }),
+    atom('r3', 'meet', 'C', 12, 'La perle du charbon', 'Cette fois, les lettres ont disparu ! 😮 Petit indice : le <b>carbone</b> est noir comme le charbon.',
+      'Le carbone, c\'est la perle noire avec un C. Il est partout dans le vivant : dans le bois, le sucre… et dans ton corps !', { ask: 'bead', choices: ['C', 'O', 'H'], letters: false }),
+    atom('r4', 'meet', 'O', 16, 'La perle mystère', 'Une perle est arrivée toute seule, sans sa lettre… Tu te souviens de son nom ?',
+      'Bravo, tu reconnais déjà les perles ! Rouge : c\'est l\'oxygène.', { ask: 'name', choices: ['H', 'O', 'C'], letters: false }),
   ];
 
   /* ---------- Au cœur des atomes ---------- */

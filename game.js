@@ -994,8 +994,8 @@
       ['#check-btn', 'Touche <b>✓</b> pour vérifier ton ion !'],
     ],
     'atom-meet': [
-      ['#atomlab .meet-card', 'Voici une <b>perle-atome</b>. Chaque sorte d\'atome a sa <b>couleur</b> et son <b>symbole</b> (1 ou 2 lettres).'],
-      ['#atomlab .atom-choices', 'Touche la bonne réponse : c\'est tout !'],
+      ['#atomlab .atom-choices', 'Voici des <b>perles-atomes</b>. Chaque sorte d\'atome a sa <b>couleur</b> et son <b>symbole</b> : 1 ou 2 lettres.'],
+      ['#atomlab .atom-goal', 'Lis bien la question, puis touche la bonne perle !'],
       T_HELP,
     ],
     'atom-who': [
@@ -1523,18 +1523,15 @@
   }
 
   // plus on avance (île après île), moins l'objectif donne d'aide
-  const bigBead = el => `<svg class="big-bead" viewBox="-12 -12 24 24">${beadMarkup(el, 0, 0, 0)}</svg>`;
+  const bigBead = (el, lab = true) => `<svg class="big-bead" viewBox="-12 -12 24 24">${lab ? beadMarkup(el, 0, 0, 0) : beadMarkup(el, 0, 0, 0).replace(/<text[\s\S]*?<\/text>/, '').replace(/<title>[\s\S]*?<\/title>/, '')}</svg>`;
   function buildMeet() {
-    const q = state.q, lab = $('#atomlab'), e = ELEMENTS[q.el], byName = q.ask === 'name';
-    const card = byName
-      ? `<div class="meet-card mystery">${bigBead(q.el)}<div class="meet-name">???</div><small>Une perle ${e.adj.replace(/s$/, '')} avec un <b>${q.el}</b></small></div>`
-      : `<div class="meet-card">${bigBead(q.el)}<div class="meet-name">${e.name}</div>
-          <div class="meet-id"><span>🎨 Couleur : <b>${e.adj.replace(/s$/, '')}</b></span><span>🔤 Symbole : <b>${q.el}</b></span></div></div>`;
-    const goal = byName ? '🤔 <b>Comment s\'appelle-t-elle ?</b>' : `👇 Retrouve la perle de ${theName(e.name)} !`;
+    const q = state.q, lab = $('#atomlab'), byName = q.ask === 'name', letters = q.letters !== false;
+    const card = byName ? `<div class="meet-card mystery">${bigBead(q.el, letters)}<div class="meet-name">???</div></div>` : '';
+    const goal = byName ? '🤔 <b>Comment s\'appelle cette perle ?</b>' : `🔎 Qui est <b>${theName(ELEMENTS[q.el].name)}</b> parmi ces 3 perles ?`;
     lab.innerHTML = `<div class="meet">${card}<div class="atom-goal">${goal}</div>
       <div class="atom-choices meet-choices">${q.choices.map(c => byName
         ? `<button class="btn achoice" data-c="${c}">${ELEMENTS[c].name}</button>`
-        : `<button class="btn achoice bead-choice" data-c="${c}" aria-label="Perle ${c}">${bigBead(c)}</button>`).join('')}</div></div>`;
+        : `<button class="btn achoice bead-choice" data-c="${c}" aria-label="${letters ? 'Perle ' + c : 'Une perle'}">${bigBead(c, letters)}</button>`).join('')}</div></div>`;
     $$('.achoice', lab).forEach(b => b.addEventListener('click', () => answerAtom(b)));
     $('#game-legend').innerHTML = '';
   }
