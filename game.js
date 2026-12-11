@@ -98,7 +98,7 @@
      ========================================================= */
   const LEVELS = window.LEVELS;
   const SAVE_KEY = 'pearlchem.v2';
-  const blank = () => ({ stars: {}, crowns: {}, collection: {}, muted: false });
+  const blank = () => ({ stars: {}, crowns: {}, collection: {}, open: {}, muted: false });
   const save = (() => {
     try { return Object.assign(blank(), JSON.parse(localStorage.getItem(SAVE_KEY))); }
     catch (e) { return blank(); }
@@ -106,12 +106,26 @@
   const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } };
   const UNLOCK_ALL = /[?&]all\b/.test(location.search);
 
-  const qid = (li, qi) => LEVELS[li].id + (qi + 1);
+  const qid = (li, qi) => LEVELS[li].questions[qi].id;
   // les questions s'ouvrent une par une ; un niveau s'ouvre quand le précédent est terminé
   function isUnlocked(li, qi) {
     if (UNLOCK_ALL || LEVELS[li].bonus) return true;
+    const id = qid(li, qi);
+    if (save.open[id]) return true;                                   // déjà ouverte un jour
+    // réussie, ou ajoutée avant une question déjà réussie
+    const path = LEVELS.filter(l => !l.bonus).flatMap(l => l.questions.map(q => q.id));
+    if (path.slice(path.indexOf(id)).some(k => save.stars[k])) return true;
     if (qi > 0) return !!save.stars[qid(li, qi - 1)];
-    return li === 0 || LEVELS[li - 1].questions.every((_, k) => save.stars[qid(li - 1, k)]);
+    return li === 0 || LEVELS[li - 1].questions.every(q => save.stars[q.id]);
+  }
+
+  // on note tout ce qui est ouvert, pour qu'une mise à jour ne le reverrouille pas
+  function rememberOpen() {
+    if (UNLOCK_ALL) return;
+    LEVELS.forEach((level, li) => {
+      if (!level.bonus) level.questions.forEach((q, qi) => { if (isUnlocked(li, qi)) save.open[q.id] = 1; });
+    });
+    persist();
   }
   const compoundsOf = q => q.type === 'build' ? [q.formula] : [...q.r, ...q.p];
   const ALL_COMPOUNDS = [...new Set(LEVELS.flatMap(l => l.questions.flatMap(compoundsOf)))];
@@ -398,7 +412,7 @@
     const t = Object.values(save.stars).reduce((a, b) => a + b, 0);
     const c = Object.keys(save.crowns).length;
     $('#total-stars').textContent = '★ ' + t + (c ? ` · 👑 ${c}` : '');
-    $('#coffret-count').textContent = `${Object.keys(save.collection).length}/${ALL_COMPOUNDS.length}`;
+    $('#coffret-count').textContent = `${ALL_COMPOUNDS.filter(f => save.collection[f]).length}/${ALL_COMPOUNDS.length}`;
   }
 
   const questionLabel = q => q.type === 'build'
@@ -426,7 +440,7 @@
       block.className = 'mode-block' + (level.expert ? ' expert' : '');
       block.innerHTML = `<h2>${level.title} <small>${done}/${level.questions.length}</small></h2>` +
         (level.expert ? `<p class="mode-desc">Ici, certains bijoux portent des <b>breloques électriques</b> : <span class="charm-chip plus">+</span> ou <span class="charm-chip minus">−</span>. Il faut équilibrer les perles <b>et</b> les charges !</p>` : '') +
-        (isUnlocked(li, 0) ? '' : `<p class="mode-lock">🔒 Termine le niveau précédent pour débloquer celui-ci.</p>`) +
+        (level.questions.some((_, qi) => isUnlocked(li, qi)) ? '' : `<p class="mode-lock">🔒 Termine le niveau précédent pour débloquer celui-ci.</p>`) +
         '<div class="level-grid"></div>';
       const grid = $('.level-grid', block);
       level.questions.forEach((q, qi) => {
@@ -1286,7 +1300,7 @@
     if (crown) save.crowns[id] = 1;
     const news = compoundsOf(q).filter(f => !save.collection[f]);
     news.forEach(f => save.collection[f] = 1);
-    persist();
+    rememberOpen();
     updateTotals();
 
     await sleep(1300);
@@ -1372,7 +1386,7 @@
       b.addEventListener('click', () => { Sound.click(); $('#coffret-modal').hidden = true; closeWin(); startQuestion(bi, qi); });
       list.appendChild(b);
     });
-    $('#coffret-title').textContent = `💎 Mon coffret · ${Object.keys(save.collection).length} / ${ALL_COMPOUNDS.length}`;
+    $('#coffret-title').textContent = `💎 Mon coffret · ${ALL_COMPOUNDS.filter(f => save.collection[f]).length} / ${ALL_COMPOUNDS.length}`;
     $('#coffret-modal').hidden = false;
   }
 
@@ -1432,7 +1446,7 @@
     $('#reset-cancel-btn').addEventListener('click', () => { Sound.click(); resetModal.hidden = true; });
     resetModal.addEventListener('click', e => { if (e.target === resetModal) resetModal.hidden = true; });
     $('#reset-confirm-btn').addEventListener('click', () => {
-      save.stars = {}; save.crowns = {}; save.collection = {};
+      save.stars = {}; save.crowns = {}; save.collection = {}; save.open = {};
       persist();
       resetModal.hidden = true;
       Sound.unpop();
@@ -1467,6 +1481,8 @@
 
   // auto-vérification des questions (console)
   function selfTest() {
+    const ids = LEVELS.flatMap(l => l.questions.map(q => q.id));
+    ids.forEach((id, i) => { if (!id || ids.indexOf(id) !== i) console.error(`Identifiant de question manquant ou en double : ${id}`); });
     LEVELS.forEach((level, li) => level.questions.forEach((q, qi) => {
       const bad = msg => console.error(`Niveau ${li + 1}, question ${qi + 1} : ${msg}`);
       compoundsOf(q).forEach(f => { if (!Compounds.has(f) || !Compounds.info[f]) bad('pas de dessin ou de fiche pour ' + f); });
@@ -1498,5 +1514,6 @@
   bubbles();
   wire();
   selfTest();
+  rememberOpen();
   buildHome();
 })();
