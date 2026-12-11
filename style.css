@@ -1312,3 +1312,25 @@ html[data-vt="next"]::view-transition-new(root) { animation-name: vtNextNew; ani
   .coffret-btn { padding: 6px 10px; }
   .icon-btn { width: 36px; height: 36px; font-size: 17px; }
 }
+
+/* ordinateur : l'atelier des atomes tient dans la hauteur de l'écran */
+@media (min-width: 601px) {
+  .atom-stage { width: min(340px, 80vw, 38vh); }
+  .ptable .fz { padding: 1px 0; }
+}
+@media (min-width: 1000px) {
+  .atomlab { display: grid; grid-template-columns: auto minmax(0, 380px); justify-content: center; align-items: center; gap: 12px 28px; }
+  .atomlab > .atom-goal { grid-area: 1 / 1 / 2 / 3; justify-self: center; }
+  .atomlab > .atom-main { grid-area: 2 / 1; }
+  .atomlab > .ptable { grid-area: 2 / 2; width: 380px; }
+  .atomlab > .atom-choices { grid-area: 3 / 1 / 4 / 3; }
+  .atom-stage { width: min(340px, 46vh); }
+}
+@media (min-width: 601px) {
+  body.in-game.atom-q { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+  .in-game.atom-q main, .in-game.atom-q #screen-game, .in-game.atom-q .play-area { min-height: 0; }
+}
+@media (min-width: 601px) and (max-width: 960px) {
+  .game-top { grid-template-columns: auto 1fr auto; }
+  .tools { grid-column: auto; justify-content: flex-end; flex-wrap: nowrap; }
+}

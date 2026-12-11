@@ -767,7 +767,8 @@
     const isBuild = q.type === 'build', isAtom = q.type === 'atom';
 
     $('#level-label').innerHTML = `<span class="lbl">${level.island.emoji} ${level.title} · </span>${qi + 1} / ${level.questions.length}`;
-    $('#level-name').textContent = isBuild ? `Construis : ${q.name}` : isAtom && q.mode === 'build' ? `Fabrique : ${q.name}` : q.name;
+    const hardAtom = isAtom && (q.mode === 'build' || q.mode === 'ion') && state.tier >= 3;
+    $('#level-name').textContent = isBuild ? `Construis : ${q.name}` : hardAtom ? (q.mode === 'ion' ? 'Fabrique cet ion' : 'Fabrique cet atome') : isAtom && q.mode === 'build' ? `Fabrique : ${q.name}` : q.name;
     $('#boss-bar').hidden = true;
     $('#mascot').classList.toggle('boss', boss);
     $('#check-btn').disabled = false;
@@ -776,6 +777,7 @@
     $('#equation').hidden = isBuild || isAtom;
     $('#workshop').hidden = !isBuild;
     $('#atomlab').hidden = !isAtom;
+    document.body.classList.toggle('atom-q', isAtom);
     $('#equation').innerHTML = '';
     $('#workshop').innerHTML = '';
     $('#atomlab').innerHTML = '';
@@ -840,13 +842,13 @@
     fitScreen();
   }
 
-  // sur smartphone, la zone de jeu rétrécit au besoin pour tenir sans défiler
+  // la zone de jeu rétrécit au besoin pour tenir dans l'écran sans défiler
   const phone = matchMedia('(max-width: 600px)');
   function fitScreen() {
     const area = $('.play-area'), box = $('#play-fit');
     box.style.zoom = '';
     $('#bubble').classList.remove('open');
-    if (!phone.matches || $('#screen-game').hidden) return;
+    if ($('#screen-game').hidden || (!phone.matches && !(state && state.q.type === 'atom'))) return;
     let z = 1;
     const cs = getComputedStyle(area);
     for (let k = 0; k < 6; k++) {
@@ -1329,7 +1331,7 @@
       card = `<small class="aid-k">🎯 Objectif</small><div class="aid-sym">${notation(q.A, q.el, q.charge)}</div>
         <div class="aid-name">${hard ? '?' : `${zName(Z)} ${q.A}`}</div>${help ? `<div class="aid-help">${help}</div>` : ''}`;
     }
-    lab.innerHTML = `<div class="atom-goal">${goal}</div>
+    lab.innerHTML = `${choice ? `<div class="atom-goal">${goal}</div>` : ''}
       <div class="atom-main">
         <div class="atom-stage" id="atom-stage"></div>
         <div class="atom-side">
