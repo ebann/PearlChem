@@ -306,7 +306,8 @@
       else { this.running = false; c.clearRect(0, 0, innerWidth, innerHeight); }
     },
   };
-  const centerOf = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  // sans élément (écran sans scène), on vise le centre de l'écran : la victoire ne doit jamais bloquer
+  const centerOf = el => { if (!el) return [innerWidth / 2, innerHeight / 2]; const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
   /* =========================================================
      BIJOUX (SVG)
@@ -1738,7 +1739,7 @@
 
   async function glowAtom() {
     const svg = $('#atom-stage .atom-svg') || $('#atomlab .achoice.right');
-    svg.classList.add('win');
+    if (svg) svg.classList.add('win');
     Sound.whoosh();
     const [x, y] = centerOf(svg);
     FX.burst(x, y, { n: 30, speed: 7, size: [2, 5], colors: ['#ff5a76', '#4fb0ff', '#fff'], shapes: ['spark', 'star'] });
@@ -2121,7 +2122,7 @@
     Sound.win();
     $$('#equation .jewel').forEach((j, k) => { j.style.setProperty('--cd', (k * 50) + 'ms'); j.classList.remove('celebrate'); void j.offsetWidth; j.classList.add('celebrate'); });
     const cols = (isAtom ? ['#ff5a76', '#4fb0ff', '#c9c3dc'] : state.elements.map(e => ELEMENTS[e].color)).concat(['#ff6fb5', '#ffd23f']);
-    const [cx, cy] = centerOf(isBuild ? $('#workshop .mol') : isAtom ? ($('#atom-stage') || $('#atomlab .meet-card')) : $('#scale'));
+    const [cx, cy] = centerOf(isBuild ? $('#workshop .mol') : isAtom ? ($('#atom-stage') || $('#atomlab .meet')) : $('#scale'));
     FX.burst(cx, cy, { n: 60, speed: 12, size: [4, 9], colors: cols });
     FX.burst(innerWidth * .2, innerHeight * .6, { n: 30, speed: 13, size: [4, 8], colors: cols, spread: 1, angle: -Math.PI / 2.6 });
     FX.burst(innerWidth * .8, innerHeight * .6, { n: 30, speed: 13, size: [4, 8], colors: cols, spread: 1, angle: -Math.PI / 1.6 });

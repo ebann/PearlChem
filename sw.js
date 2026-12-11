@@ -1,5 +1,5 @@
 /* PearlChem — hors ligne. En ligne : toujours la dernière version ; sinon : la copie gardée. */
-const CACHE = 'pearlchem-v14';
+const CACHE = 'pearlchem-v15';
 const FILES = [
   "./",
   "index.html",
