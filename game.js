@@ -860,7 +860,9 @@
   function startQuestion(li, qi) {
     stopBoss();
     const level = LEVELS[li], q = level.questions[qi];
-    state = { li, qi, level, q, species: [], wrong: 0, wrongSay: 0, hintStep: 0, hintUsed: false, busy: false, expert: !!level.expert, tier: islandOf(li) };
+    // la calculette reste ouverte si on rejoue le même exercice, mais se range dès qu'on en change
+    const counterOpen = !!(state && state.q === q && state.counterOpen), counterUsed = counterOpen;
+    state = { li, qi, level, q, species: [], counterOpen, counterUsed, wrong: 0, wrongSay: 0, hintStep: 0, hintUsed: false, busy: false, expert: !!level.expert, tier: islandOf(li) };
     const boss = !!level.bossTime && qi === level.questions.length - 1;
     const isBuild = q.type === 'build', isAtom = q.type === 'atom';
 
@@ -1750,8 +1752,8 @@
       </div>`;
     }
     c.innerHTML = html;
-    c.hidden = !save.counterOpen;
-    $('#count-btn').setAttribute('aria-pressed', String(!!save.counterOpen));
+    c.hidden = !state.counterOpen;
+    $('#count-btn').setAttribute('aria-pressed', String(!!state.counterOpen));
   }
 
   function setMiniBeads(host, n, cls = '') {
@@ -2159,6 +2161,7 @@
       ? `${q.name} = <span class="c">${formulaHTML(q.formula)}</span>${Compounds.code(q.formula, true)}`
       : `${side('L')} → ${side('R')}`;
     let note = notes.length ? `(${notes.join(', ')})` : 'Parfait, du premier coup ! 🌟';
+    if (q.type === 'eq' && !state.counterUsed) note += '<br>🧠 Et sans la calculette, en plus : chapeau !';
     if (g > 1) note += `<br>Astuce : tous tes nombres se divisent par ${g}, tu aurais pu faire plus simple !`;
     if (news.length) note += `<br>💎 Dans ton coffret : <b>${news.join(', ')}</b>`;
     if (unlocks.stage) note += `<br><b>🔓 Étape suivante : ${LEVELS[unlocks.nx[0]].title} !</b>`;
@@ -2333,9 +2336,10 @@
     $('#reset-btn').addEventListener('click', () => { if (!state.busy) { Sound.init(); Sound.unpop(); startQuestion(state.li, state.qi); } });
     $('#count-btn').addEventListener('click', () => {
       Sound.init(); Sound.click();
-      save.counterOpen = !save.counterOpen; persist();
-      $('#counter').hidden = !save.counterOpen;
-      $('#count-btn').setAttribute('aria-pressed', String(save.counterOpen));
+      state.counterOpen = !state.counterOpen;
+      if (state.counterOpen) state.counterUsed = true;
+      $('#counter').hidden = !state.counterOpen;
+      $('#count-btn').setAttribute('aria-pressed', String(state.counterOpen));
       update(true);
       fitScreen();
     });
