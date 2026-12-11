@@ -59,7 +59,6 @@
         <div class="tools">
           <button class="btn tool" id="reveal-btn" title="Voir toutes les perles" aria-label="Voir toutes les perles">🔍</button>
           <button class="btn tool" id="count-btn" aria-pressed="false" title="Compter les perles" aria-label="Compter les perles">🧮</button>
-          <button class="btn tool" id="hint-btn" title="Rappel" aria-label="Rappel ou indice">💡<i class="badge" id="hint-badge"></i></button>
           <button class="btn tool" id="reset-btn" title="Recommencer" aria-label="Recommencer">🔄</button>
         </div>
       </div>
@@ -109,6 +108,7 @@
           </svg>
           <div class="bubble" id="bubble">Bonjour !</div>
         </div>
+        <button class="help-btn" id="hint-btn" title="Besoin d'aide ?" aria-label="Besoin d'aide ? Rappel ou indice"><span>💡</span><small>Aide</small><i class="badge" id="hint-badge"></i></button>
         <button class="check-btn" id="check-btn" title="Vérifier" aria-label="Vérifier"><span>✓</span></button>
       </div>
     </section>
@@ -148,9 +148,12 @@
       <div class="rappel-title" id="rappel-title"></div>
       <div id="rappel-extra"></div>
       <ul id="rappel-list"></ul>
-      <div class="modal-actions"><button class="btn primary round" title="Compris" aria-label="Compris">👍</button></div>
+      <div class="modal-actions"><button class="btn tuto-again" id="tuto-again" title="Revoir le tuto" aria-label="Revoir le tuto">🎓</button><button class="btn primary round" title="Compris" aria-label="Compris">👍</button></div>
     </div>
   </div>
+
+  <!-- ====== TUTO ====== -->
+  <div id="tuto" class="tuto" hidden></div>
 
   <!-- ====== BIENVENUE ====== -->
   <div class="modal welcome-modal" id="welcome-modal" hidden>

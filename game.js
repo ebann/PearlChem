@@ -98,7 +98,7 @@
      ========================================================= */
   const LEVELS = window.LEVELS, ISLANDS = window.ISLANDS;
   const SAVE_KEY = 'pearlchem.v2';
-  const blank = () => ({ stars: {}, crowns: {}, collection: {}, atoms: {}, open: {}, muted: false, name: '', v: 0 });
+  const blank = () => ({ stars: {}, crowns: {}, collection: {}, atoms: {}, open: {}, muted: false, name: '', v: 0, tuto: {} });
   const save = (() => {
     try { return Object.assign(blank(), JSON.parse(localStorage.getItem(SAVE_KEY))); }
     catch (e) { return blank(); }
@@ -194,8 +194,10 @@
       o.connect(g); g.connect(this.master);
       o.start(t); o.stop(t + dur + .05);
     },
-    pop(level = 1) { const f = 360 + level * 35; this.tone(f, { dur: .16, to: f * 2.3, vol: .22 }); },
-    unpop() { this.tone(620, { dur: .2, to: 200, vol: .18, type: 'triangle' }); },
+    // vibrations (Android ; l'iPhone les ignore) : coupées avec le son
+    buzz(p) { try { if (!save.muted && navigator.vibrate && matchMedia('(pointer: coarse)').matches) navigator.vibrate(p); } catch (e) { /* rien */ } },
+    pop(level = 1) { this.buzz(8); const f = 360 + level * 35; this.tone(f, { dur: .16, to: f * 2.3, vol: .22 }); },
+    unpop() { this.buzz(6); this.tone(620, { dur: .2, to: 200, vol: .18, type: 'triangle' }); },
     beads(atoms, stagger = .045) {
       atoms.slice(0, 14).forEach((el, i) => this.tone(EL_NOTE[el] || 880, { dur: .09, type: 'triangle', vol: .06, when: .14 + i * stagger }));
     },
@@ -207,14 +209,16 @@
       this.tone(f, { dur: .14, vol: .1 });
       this.tone(f * 2, { dur: .08, vol: .03 });
     },
-    nope() { this.tone(180, { dur: .12, type: 'square', vol: .04 }); },
+    nope() { this.buzz([20, 40, 20]); this.tone(180, { dur: .12, type: 'square', vol: .04 }); },
     click() { this.tone(900, { dur: .05, vol: .05, type: 'triangle' }); },
     error() {
+      this.buzz([60, 60, 90]);
       this.tone(330, { dur: .18, type: 'triangle', vol: .16, to: 300 });
       this.tone(247, { dur: .32, type: 'triangle', vol: .16, when: .16, to: 215 });
     },
-    whoosh() { this.tone(300, { dur: .5, to: 1200, vol: .05, type: 'sawtooth' }); },
+    whoosh() { this.buzz(30); this.tone(300, { dur: .5, to: 1200, vol: .05, type: 'sawtooth' }); },
     win() {
+      this.buzz([40, 50, 40, 50, 120]);
       [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => {
         this.tone(f, { dur: .35, type: 'triangle', vol: .15, when: i * .09 });
         this.tone(f * 2, { dur: .25, vol: .035, when: i * .09 });
@@ -222,6 +226,7 @@
       [523.25, 659.25, 783.99, 1046.5].forEach(f => this.tone(f, { dur: 1.2, vol: .06, when: .5 }));
     },
     star(i) {
+      this.buzz(25 + i * 15);
       const f = [784, 988, 1175][i] || 1175;
       this.tone(f, { dur: .55, vol: .16 });
       this.tone(f * 2.01, { dur: .35, vol: .05 });
@@ -774,6 +779,7 @@
     b.classList.remove('pop', 'open'); void b.offsetWidth; b.classList.add('pop');
     m.classList.remove('happy', 'sad'); void m.offsetWidth;
     if (mood === 'happy' || mood === 'sad') m.classList.add(mood);
+    if (mood === 'sad' && state && ++state.wrongSay >= 2) $('#hint-btn').classList.add('call');
     const mouth = $('.m-mouth');
     mouth.setAttribute('d', MOUTH[mood] || MOUTH.normal);
     mouth.setAttribute('fill', mood === 'happy' ? '#3a1d4d' : 'none');
@@ -809,7 +815,7 @@
   function startQuestion(li, qi) {
     stopBoss();
     const level = LEVELS[li], q = level.questions[qi];
-    state = { li, qi, level, q, species: [], wrong: 0, hintStep: 0, hintUsed: false, busy: false, expert: !!level.expert, tier: islandOf(li) };
+    state = { li, qi, level, q, species: [], wrong: 0, wrongSay: 0, hintStep: 0, hintUsed: false, busy: false, expert: !!level.expert, tier: islandOf(li) };
     const boss = !!level.bossTime && qi === level.questions.length - 1;
     const isBuild = q.type === 'build', isAtom = q.type === 'atom';
 
@@ -887,6 +893,112 @@
     }
     if (boss) startBoss(level.bossTime);
     fitScreen();
+    $('#hint-btn').classList.remove('call');
+    clearTimeout(idleT);
+    idleT = setTimeout(() => { if (state && state.q === q && !$('#screen-game').hidden) $('#hint-btn').classList.add('call'); }, 60000);
+    const kind = tutoKind();
+    if (!boss && !(save.tuto || {})[kind]) setTimeout(() => { if (state && state.q === q) tutorial(kind); }, 750);
+  }
+  let idleT = null;
+
+  /* =========================================================
+     TUTO : la 1re fois qu'on rencontre un type d'exercice,
+     la perle montre chaque zone de l'écran, une par une
+     ========================================================= */
+  const tutoKind = () => state.q.type === 'atom' ? 'atom-' + state.q.mode : state.q.type === 'eq' && state.expert ? 'ioneq' : state.q.type;
+  const T_HELP = ['#hint-btn', 'Perdu·e ? Touche <b>💡 Aide</b> : je te fais un <b>rappel</b> sur l\'exercice. Les premiers sont gratuits !'];
+  const TUTOS = {
+    eq: [
+      ['#equation .species', 'Voici un <b>bijou</b>. Sa <b>formule</b>, en dessous, dit quelles perles il contient. Touche le dessin pour voir ses perles 🔍'],
+      ['#equation .species .minus|#equation .species .plus', 'Avec <b>+</b> et <b>−</b>, tu changes le <b>nombre de bijoux</b>. Les petits chiffres de la formule, eux, ne bougent jamais !'],
+      ['#equation', 'D\'un côté de la flèche, ce qu\'on mélange ; de l\'autre, ce qu\'on obtient. Il faut <b>autant de perles de chaque couleur</b> des deux côtés.'],
+      ['#count-btn', 'La <b>calculette</b> 🧮 compte les perles de chaque couleur, à gauche et à droite.'],
+      T_HELP,
+      ['#check-btn', 'Quand tout est équilibré, touche <b>✓</b> pour vérifier !'],
+    ],
+    ioneq: [
+      ['#equation .species', 'Mode expert ⚡ ! Certains bijoux portent des <b>breloques</b> + ou − : ce sont leurs <b>charges</b>.'],
+      ['#equation', 'Il faut équilibrer les perles <b>et</b> le <b>total des charges</b> : le même à gauche et à droite.'],
+      ['#counter', 'Le compteur montre aussi les charges de chaque côté.'],
+      T_HELP,
+      ['#check-btn', 'Quand perles et charges sont équilibrées, touche <b>✓</b> !'],
+    ],
+    build: [
+      ['#workshop .model-card', 'Voici la <b>molécule</b> à fabriquer.'],
+      ['#workshop .palette', 'Choisis une <b>perle</b> ici… (touche-la pour lire sa carte d\'identité)'],
+      ['#workshop svg.mol', '…puis touche un <b>rond vide</b> pour la poser. Les fils sont déjà tracés !'],
+      ['#game-legend', 'Chaque perle a un nombre de <b>mains</b> : chacune doit tenir un fil, ni plus ni moins.'],
+      T_HELP,
+      ['#check-btn', 'Toutes les perles sont posées ? Touche <b>✓</b> !'],
+    ],
+    'atom-build': [
+      ['#atomlab .atom-id', 'Voici l\'<b>atome à fabriquer</b>. Lis bien les nombres autour de son symbole.'],
+      ['#atomlab .ptable', 'Dans le <b>tableau périodique</b>, le numéro de chaque case = son nombre de <b>protons</b>. Touche une case pour la lire.'],
+      ['#atomlab .atom-rows', 'Ajoute ou retire des <b>protons</b>, des <b>neutrons</b> et des <b>électrons</b> avec + et −.'],
+      ['#atomlab .atom-stage', 'Ton atome se construit ici : le noyau au centre, les électrons sur les anneaux.'],
+      T_HELP,
+      ['#check-btn', 'Ton atome est prêt ? Touche <b>✓</b> !'],
+    ],
+    'atom-ion': [
+      ['#atomlab .atom-id', 'Un <b>ion</b>, c\'est un atome qui a <b>perdu ou gagné des électrons</b>. Sa <b>charge</b> est écrite en haut à droite.'],
+      ['#atomlab .atom-rows', 'Fabrique d\'abord le noyau, puis règle les <b>électrons</b> : chaque électron compte <b>−1</b>.'],
+      ['#atomlab .ptable', 'Le tableau te donne toujours le nombre de protons.'],
+      T_HELP,
+      ['#check-btn', 'Touche <b>✓</b> pour vérifier ton ion !'],
+    ],
+    'atom-who': [
+      ['#atomlab .atom-stage', 'Qui suis-je ? Compte les <b>protons</b> (les perles avec un +) dans mon noyau.'],
+      ['#atomlab .ptable', 'Cherche ce <b>numéro</b> dans le tableau : c\'est mon nom !'],
+      ['#atomlab .atom-choices', 'Puis touche la bonne réponse.'],
+      T_HELP,
+    ],
+    'atom-hands': [
+      ['#atomlab .atom-stage', 'Regarde mon <b>dernier anneau</b> : les petits ronds en pointillés sont des <b>places vides</b>.'],
+      ['#atomlab .atom-choices', 'Chaque place vide est une <b>main</b> pour m\'accrocher aux autres. Combien en ai-je ?'],
+      T_HELP,
+    ],
+  };
+  function tutorial(kind) {
+    // une cible peut réunir plusieurs morceaux : 'a|b' = le rectangle qui englobe a et b
+    const parts = sel => sel.split('|').map(x => $(x)).filter(e => e && !e.hidden && e.getClientRects().length);
+    const rectOf = sel => parts(sel).map(e => e.getBoundingClientRect()).reduce((a, r) => ({
+      left: Math.min(a.left, r.left), top: Math.min(a.top, r.top), right: Math.max(a.right, r.right), bottom: Math.max(a.bottom, r.bottom) }));
+    const steps = (TUTOS[kind] || []).filter(([sel]) => parts(sel).length);
+    if (!steps.length) return;
+    const ov = $('#tuto');
+    let i = 0;
+    const done = () => {
+      ov.hidden = true; ov.innerHTML = ''; ov.onclick = null; removeEventListener('resize', place);
+      save.tuto = save.tuto || {}; save.tuto[kind] = 1; persist();
+    };
+    function place() {
+      const [sel, txt] = steps[i], r = rectOf(sel), pad = 8;
+      r.width = r.right - r.left; r.height = r.bottom - r.top;
+      const box = { x: Math.max(4, r.left - pad), y: Math.max(4, r.top - pad), w: Math.min(innerWidth - 8, r.width + pad * 2), h: Math.min(innerHeight - 8, r.height + pad * 2) };
+      const below = box.y + box.h / 2 < innerHeight / 2;
+      ov.innerHTML = `<div class="tuto-hole" style="left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px"></div>
+        <div class="tuto-bubble ${below ? 'below' : 'above'}" style="${below ? `top:${Math.min(box.y + box.h + 14, innerHeight - 190)}px` : `bottom:${Math.min(innerHeight - box.y + 14, innerHeight - 190)}px`}">
+          <div class="tuto-pearl"><i></i></div>
+          <p>${txt}</p>
+          <div class="tuto-nav"><button class="tuto-skip">Passer</button><span>${steps.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span>
+          <button class="btn primary tuto-next">${i === steps.length - 1 ? 'À toi ! 🚀' : 'Suivant ➜'}</button></div>
+        </div>`;
+    }
+    function show() {
+      const el = parts(steps[i][0])[0];
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+      place();
+      Sound.pop(2 + i % 3);
+    }
+    ov.onclick = e => {
+      if (e.target.closest('.tuto-skip')) { Sound.click(); done(); return; }
+      if (!e.target.closest('.tuto-next')) return;
+      Sound.click();
+      if (++i >= steps.length) done(); else show();
+    };
+    addEventListener('resize', place);
+    ov.hidden = false;
+    show();
   }
 
   // la zone de jeu rétrécit au besoin pour tenir dans l'écran sans défiler
@@ -2138,7 +2250,7 @@
 
   function wire() {
     $('#check-btn').addEventListener('click', check);
-    $('#hint-btn').addEventListener('click', hint);
+    $('#hint-btn').addEventListener('click', () => { $('#hint-btn').classList.remove('call'); hint(); });
     $('#reveal-btn').addEventListener('click', () => {
       if (state.busy) return;
       Sound.init();
@@ -2165,6 +2277,7 @@
 
     const rappel = $('#rappel-modal');
     rappel.addEventListener('click', () => { Sound.click(); rappel.hidden = true; });
+    $('#tuto-again').addEventListener('click', e => { e.stopPropagation(); Sound.click(); rappel.hidden = true; if (state) tutorial(tutoKind()); });
     $('#player-btn').addEventListener('click', () => { Sound.init(); Sound.click(); welcome({ rename: true }).then(syncName); });
     const sb = $('#sound-btn');
     const syncSound = () => sb.textContent = save.muted ? '🔇' : '🔊';
