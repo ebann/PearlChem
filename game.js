@@ -443,7 +443,17 @@
   /* =========================================================
      ÉCRANS
      ========================================================= */
+  // on remet le zoom à 1 (pincement sur téléphone, et le rétrécissement de la zone de jeu)
+  function resetZoom() {
+    $('#play-fit').style.zoom = '';
+    const vp = document.querySelector('meta[name="viewport"]');
+    if (!vp || !(window.visualViewport && visualViewport.scale > 1.01)) return;
+    const base = vp.content;
+    vp.content = base + ', maximum-scale=1';
+    setTimeout(() => { vp.content = base; }, 350);
+  }
   function showScreen(name) {
+    resetZoom();
     document.body.classList.toggle('in-game', name === 'game');
     $('#screen-home').hidden = name !== 'home';
     $('#screen-game').hidden = name !== 'game';
@@ -911,7 +921,7 @@
     setHintLabel();
 
     if (isAtom && q.tuto === 1) {
-      say(`Ouvrons un atome ! 🔍 Un atome, c'est un <b>noyau</b> (des protons ➕ et des neutrons) et des <b>électrons</b> ➖ qui tournent autour. ${q.clue}`);
+      say(save.tuto && save.tuto['coach-p1'] ? q.clue : 'Ouvrons un atome ! 🔍 Je te guide 👇');
     } else if (isAtom && q.note) {
       say(q.note, 'oh');
     } else if (isAtom && (q.mode === 'build' || q.mode === 'ion') && state.tier >= 3) {
@@ -945,7 +955,7 @@
     $('#check-btn').classList.remove('ready');
     clearTimeout(idleT);
     idleT = setTimeout(() => { if (state && state.q === q && !$('#screen-game').hidden) $('#hint-btn').classList.add('call'); }, 60000);
-    const kind = tutoKind();
+    const kind = TUTOS['coach-' + q.id] ? 'coach-' + q.id : tutoKind();
     if (!boss && !(save.tuto || {})[kind]) setTimeout(() => { if (state && state.q === q) tutorial(kind); }, 750);
   }
   let idleT = null;
@@ -955,64 +965,32 @@
      la perle montre chaque zone de l'écran, une par une
      ========================================================= */
   const tutoKind = () => state.q.type === 'atom' ? 'atom-' + state.q.mode : state.q.type === 'eq' && state.expert ? 'ioneq' : state.q.type;
-  const T_HELP = ['#hint-btn', 'Perdu·e ? Touche <b>💡 Aide</b> : je te fais un <b>rappel</b> sur l\'exercice. Les premiers sont gratuits !'];
+  // 1 ou 2 bulles par tuto ; l'aide et ✓ ne sont présentés qu'une fois, au tout premier tuto
+  const T_BASICS = ['#hint-btn|#check-btn', 'Perdu·e ? <b>💡</b> te fait un rappel. Et <b>✓</b> valide ta réponse.'];
   const TUTOS = {
     eq: [
-      ['#equation .species', 'Voici un <b>bijou</b>. Sa <b>formule</b>, en dessous, dit quelles perles il contient. Touche le dessin pour voir ses perles 🔍'],
-      ['#equation .species .minus|#equation .species .plus', 'Avec <b>+</b> et <b>−</b>, tu changes le <b>nombre de bijoux</b>. Les petits chiffres de la formule, eux, ne bougent jamais !'],
-      ['#equation', 'D\'un côté de la flèche, ce qu\'on mélange ; de l\'autre, ce qu\'on obtient. Il faut <b>autant de perles de chaque couleur</b> des deux côtés.'],
-      ['#count-btn', 'La <b>calculette</b> 🧮 compte les perles de chaque couleur, à gauche et à droite.'],
-      T_HELP,
-      ['#check-btn', 'Quand tout est équilibré, touche <b>✓</b> pour vérifier !'],
+      ['#equation .species', 'Un <b>bijou</b> et sa formule. <b>+</b> et <b>−</b> changent le nombre de bijoux.'],
+      ['#equation', 'But : <b>autant de perles de chaque couleur</b> des deux côtés de la flèche.'],
     ],
-    ioneq: [
-      ['#equation .species', 'Mode expert ⚡ ! Certains bijoux portent des <b>breloques</b> + ou − : ce sont leurs <b>charges</b>.'],
-      ['#equation', 'Il faut équilibrer les perles <b>et</b> le <b>total des charges</b> : le même à gauche et à droite.'],
-      ['#counter', 'Le compteur montre aussi les charges de chaque côté.'],
-      T_HELP,
-      ['#check-btn', 'Quand perles et charges sont équilibrées, touche <b>✓</b> !'],
-    ],
+    ioneq: [['#equation .species', 'Les breloques <b>+</b> et <b>−</b> sont des charges : équilibre-les aussi !']],
     build: [
-      ['#workshop .model-card', 'Voici la <b>molécule</b> à fabriquer.'],
-      ['#workshop .palette', 'Choisis une <b>perle</b> ici… (touche-la pour lire sa carte d\'identité)'],
-      ['#workshop svg.mol', '…puis touche un <b>rond vide</b> pour la poser. Les fils sont déjà tracés !'],
-      ['#game-legend', 'Chaque perle a un nombre de <b>mains</b> : chacune doit tenir un fil, ni plus ni moins.'],
-      T_HELP,
-      ['#check-btn', 'Toutes les perles sont posées ? Touche <b>✓</b> !'],
+      ['#workshop .palette', 'Choisis une perle ici, puis pose-la sur un <b>rond vide</b>.'],
+      ['#game-legend', 'Chaque <b>main</b> doit tenir un fil, ni plus ni moins.'],
     ],
-    'atom-build': [
-      ['#atomlab .atom-id', 'Voici l\'<b>atome à fabriquer</b>. Lis bien les nombres autour de son symbole.'],
-      ['#atomlab .ptable', 'Dans le <b>tableau périodique</b>, le numéro de chaque case = son nombre de <b>protons</b>. Touche une case pour la lire.'],
-      ['#atomlab .atom-rows', 'Ajoute ou retire des <b>protons</b>, des <b>neutrons</b> et des <b>électrons</b> avec + et −.'],
-      ['#atomlab .atom-stage', 'Ton atome se construit ici : le noyau au centre, les électrons sur les anneaux.'],
-      T_HELP,
-      ['#check-btn', 'Ton atome est prêt ? Touche <b>✓</b> !'],
-    ],
-    'atom-ion': [
-      ['#atomlab .atom-id', 'Un <b>ion</b>, c\'est un atome qui a <b>perdu ou gagné des électrons</b>. Sa <b>charge</b> est écrite en haut à droite.'],
-      ['#atomlab .atom-rows', 'Fabrique d\'abord le noyau, puis règle les <b>électrons</b> : chaque électron compte <b>−1</b>.'],
-      ['#atomlab .ptable', 'Le tableau te donne toujours le nombre de protons.'],
-      T_HELP,
-      ['#check-btn', 'Touche <b>✓</b> pour vérifier ton ion !'],
-    ],
-    'atom-meet': [
-      ['#atomlab .atom-choices', 'Voici des <b>perles-atomes</b>. Chaque sorte d\'atome a sa <b>couleur</b> et son <b>symbole</b> : 1 ou 2 lettres.'],
-      ['#atomlab .atom-goal', 'Lis bien la question, puis touche la perle que tu choisis.'],
-      T_HELP,
-      ['#check-btn', 'Touche <b>✓</b> pour valider ta réponse !'],
-    ],
+    'atom-build': [['#atomlab .atom-rows', '<b>+</b> et <b>−</b> pour les protons, neutrons et électrons.']],
+    'atom-ion': [['#atomlab .atom-id', 'Un <b>ion</b> a perdu ou gagné des électrons. Chaque électron compte <b>−1</b>.']],
     'atom-who': [
-      ['#atomlab .atom-stage', 'Qui suis-je ? Compte les <b>protons</b> (les perles avec un +) dans mon noyau.'],
-      ['#atomlab .ptable', 'Cherche ce <b>numéro</b> dans le tableau : c\'est mon nom !'],
-      ['#atomlab .atom-choices', 'Puis choisis la bonne réponse.'],
-      T_HELP,
-      ['#check-btn', 'Touche <b>✓</b> pour valider !'],
+      ['#atomlab .atom-stage', 'Compte mes <b>protons</b> (les perles +)…'],
+      ['#atomlab .ptable', '…et cherche ce <b>numéro</b> dans le tableau !'],
     ],
-    'atom-hands': [
-      ['#atomlab .atom-stage', 'Regarde mon <b>dernier anneau</b> : les petits ronds en pointillés sont des <b>places vides</b>.'],
-      ['#atomlab .atom-choices', 'Chaque place vide est une <b>main</b> pour m\'accrocher aux autres. Combien en ai-je ?'],
-      T_HELP,
-      ['#check-btn', 'Touche <b>✓</b> pour valider !'],
+    'atom-hands': [['#atomlab .atom-stage', 'Les ronds vides de mon dernier anneau sont mes <b>mains</b>. Combien ?']],
+    'atom-meet': [['#atomlab .atom-choices', 'Chaque atome a sa <b>couleur</b> et sa <b>lettre</b>. Choisis, puis <b>✓</b>.']],
+    // la toute première fabrication d'atome : on guide chaque geste (4 bulles)
+    'coach-p1': [
+      { sel: '#atomlab .aid-sym sup', txt: 'Ce petit <b>1</b>, c\'est le nombre de perles du noyau : <b>protons + neutrons</b>. Combien en tout ?', ask: [0, 1, 2], ok: 1 },
+      { sel: '#atomlab .fz[data-z="1"]|#atomlab .prow[data-part="p"]', txt: 'L\'hydrogène est la case <b>n°1</b> du tableau : <b>1 proton</b>. Ajoute-le avec <b>+</b> !', find: 1, wait: () => state.atom.p === 1 },
+      { sel: '#atomlab .prow[data-part="n"]|#atomlab .prow[data-part="e"]', txt: '1 perle en tout = le proton : <b>0 neutron</b>. Et <b>autant d\'électrons que de protons</b> : ajoute 1 électron.', wait: () => state.atom.p === 1 && state.atom.n === 0 && state.atom.e === 1 },
+      { sel: '#check-btn', txt: 'Ton atome est prêt : touche <b>✓</b> ! 🎉', wait: () => state.busy },
     ],
   };
   function tutorial(kind) {
@@ -1020,38 +998,61 @@
     const parts = sel => sel.split('|').map(x => $(x)).filter(e => e && !e.hidden && e.getClientRects().length);
     const rectOf = sel => parts(sel).map(e => e.getBoundingClientRect()).reduce((a, r) => ({
       left: Math.min(a.left, r.left), top: Math.min(a.top, r.top), right: Math.max(a.right, r.right), bottom: Math.max(a.bottom, r.bottom) }));
-    const steps = (TUTOS[kind] || []).filter(([sel]) => parts(sel).length);
+    save.tuto = save.tuto || {};
+    const list = (TUTOS[kind] || []).map(s => Array.isArray(s) ? { sel: s[0], txt: s[1] } : s);
+    if (!save.tuto.basics && !kind.startsWith('coach')) list.push({ sel: T_BASICS[0], txt: T_BASICS[1], basics: true });
+    const steps = list.filter(s => parts(s.sel).length);
     if (!steps.length) return;
-    const ov = $('#tuto');
-    let i = 0;
-    const done = () => {
+    const ov = $('#tuto'), q = state.q;
+    let i = 0, poll = null;
+    const done = (keep = true) => {
+      clearInterval(poll);
+      $$('#atomlab .fz.find').forEach(f => f.classList.remove('find'));
       ov.hidden = true; ov.innerHTML = ''; ov.onclick = null; removeEventListener('resize', place);
-      save.tuto = save.tuto || {}; save.tuto[kind] = 1; persist();
+      if (keep) { save.tuto[kind] = 1; if (steps.some(s => s.basics)) save.tuto.basics = 1; persist(); }
     };
+    // la bulle reste toujours au même endroit : en bas, ou en haut si elle cacherait la cible
     function place() {
-      const [sel, txt] = steps[i], r = rectOf(sel), pad = 8;
-      r.width = r.right - r.left; r.height = r.bottom - r.top;
-      const box = { x: Math.max(4, r.left - pad), y: Math.max(4, r.top - pad), w: Math.min(innerWidth - 8, r.width + pad * 2), h: Math.min(innerHeight - 8, r.height + pad * 2) };
-      const below = box.y + box.h / 2 < innerHeight / 2;
+      const s = steps[i], r = rectOf(s.sel), pad = 8;
+      const box = { x: Math.max(4, r.left - pad), y: Math.max(4, r.top - pad), w: Math.min(innerWidth - 8, r.right - r.left + pad * 2), h: Math.min(innerHeight - 8, r.bottom - r.top + pad * 2) };
+      const last = i === steps.length - 1;
+      ov.classList.toggle('free', !!s.wait || !!s.ask);
       ov.innerHTML = `<div class="tuto-hole" style="left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px"></div>
-        <div class="tuto-bubble ${below ? 'below' : 'above'}" style="${below ? `top:${Math.min(box.y + box.h + 14, innerHeight - 190)}px` : `bottom:${Math.min(innerHeight - box.y + 14, innerHeight - 190)}px`}">
+        <div class="tuto-bubble">
           <div class="tuto-pearl"><i></i></div>
-          <p>${txt}</p>
-          <div class="tuto-nav"><button class="tuto-skip">Passer</button><span>${steps.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span>
-          <button class="btn primary tuto-next">${i === steps.length - 1 ? 'À toi ! 🚀' : 'Suivant ➜'}</button></div>
+          <p>${s.txt}</p>
+          ${s.ask ? `<div class="tuto-ask">${s.ask.map(n => `<button class="btn tuto-ans" data-n="${n}">${n}</button>`).join('')}</div>` : ''}
+          <div class="tuto-nav"><button class="tuto-skip">Passer</button><span>${steps.length > 1 ? steps.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('') : ''}</span>
+          ${s.wait || s.ask ? '' : `<button class="btn primary tuto-next">${last ? 'OK 👍' : '➜'}</button>`}</div>
         </div>`;
+      const b = $('.tuto-bubble', ov), br = b.getBoundingClientRect();
+      if (br.top < box.y + box.h && br.bottom > box.y) b.classList.add('top');
     }
     function show() {
-      const el = parts(steps[i][0])[0];
-      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const s = steps[i];
+      parts(s.sel)[0].scrollIntoView({ block: 'center', behavior: 'instant' });
+      $$('#atomlab .fz.find').forEach(f => f.classList.remove('find'));
+      if (s.find) { const c = $(`#atomlab .fz[data-z="${s.find}"]`); if (c) c.classList.add('find'); }
       place();
       Sound.pop(2 + i % 3);
+      clearInterval(poll);
+      if (s.wait) poll = setInterval(() => {
+        if (!state || state.q !== q || $('#screen-game').hidden) { done(false); return; }
+        if (s.wait()) { if (++i >= steps.length) done(); else show(); }
+      }, 150);
     }
+    const next = () => { if (++i >= steps.length) done(); else show(); };
     ov.onclick = e => {
       if (e.target.closest('.tuto-skip')) { Sound.click(); done(); return; }
+      const a = e.target.closest('.tuto-ans');
+      if (a) {
+        if (+a.dataset.n === steps[i].ok) { Sound.pop(4); next(); }
+        else { Sound.nope(); a.disabled = true; shake(a); $('.tuto-bubble p', ov).innerHTML = steps[i].txt + '<br><small>Regarde bien le petit nombre en haut à gauche du H 😉</small>'; }
+        return;
+      }
       if (!e.target.closest('.tuto-next')) return;
       Sound.click();
-      if (++i >= steps.length) done(); else show();
+      next();
     };
     addEventListener('resize', place);
     ov.hidden = false;

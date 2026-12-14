@@ -1566,3 +1566,16 @@ html[data-vt="next"]::view-transition-new(root) { animation-name: vtNextNew; ani
 .achoice:not(.bead-choice).picked { background: #ffe3f1; }
 .check-btn.ready { animation: readyPulse 1.2s ease-in-out infinite; }
 @keyframes readyPulse { 50% { transform: scale(1.08); box-shadow: 0 0 0 8px rgba(139, 92, 246, .25); } }
+
+/* bulles du tuto : toujours au même endroit, et on peut jouer pendant le guidage */
+.tuto.free { pointer-events: none; }
+.tuto.free .tuto-bubble { pointer-events: auto; }
+.tuto-bubble, .tuto-bubble.top { animation: none; }
+.tuto-bubble { top: auto; bottom: 120px; transition: none; }
+.tuto-bubble.top { bottom: auto; top: 76px; }
+.tuto-bubble p { margin-bottom: 8px; }
+.tuto-ask { display: flex; gap: 10px; justify-content: center; margin: 2px 0 8px; }
+.tuto-ans { width: 54px; height: 54px; padding: 0; border-radius: 50%; font-size: 24px; font-weight: 700; }
+.tuto-ans:disabled { opacity: .35; }
+.tuto-bubble small { color: var(--ink2); }
+@media (max-width: 600px) { .tuto-bubble { bottom: 92px; } .tuto-bubble.top { top: 60px; } }
