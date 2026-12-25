@@ -364,6 +364,67 @@
       return { bg: 'linear-gradient(#eef4ff, #fff4f9)', svg: s };
     },
 
+    // La Grotte aux Cristaux
+    sulfur() {
+      let s = ground('#8a7d70', 136);
+      const vent = x => `<path d="M${x - 26} 136 L${x - 10} 104 L${x + 10} 104 L${x + 26} 136Z" fill="#9b958a"/><ellipse cx="${x}" cy="104" rx="10" ry="3.5" fill="#5c574f"/>`;
+      s += vent(110) + vent(210);
+      s += puffs({ n: 4, x0: 100, x1: 120, y: 92, h: 50, labels: ['H₂S'], fill: 'rgba(240,240,190,.7)', textFill: '#7a6a30' });
+      s += puffs({ n: 4, x0: 200, x1: 220, y: 92, h: 50, labels: ['SO₂'], fill: 'rgba(220,215,230,.7)', textFill: '#5c574f', start: .5 });
+      [[86, 126], [100, 112], [128, 118], [140, 130], [186, 124], [198, 110], [226, 116], [236, 130], [160, 132]].forEach(([x, y], i) =>
+        s += `<path class="o-pop" style="--d:${f1(1 + i * .25)}s" d="M${x - 6} ${y + 6} L${x - 6} ${y - 4} L${x} ${y - 10} L${x + 6} ${y - 4} L${x + 6} ${y + 6}Z" fill="#ffe14d" stroke="#d4a800" stroke-width="1.5"/>`);
+      s += sparkles(8, 80, 240, 96, 130, 2, '#fff6c4');
+      s += `<g class="o-pop" style="--d:3.4s">${label(160, 30, 'du soufre jaune !', 13, '#c49a1e')}</g>`;
+      return { bg: 'linear-gradient(#ffe9c8, #f3eaff)', svg: s };
+    },
+
+    silane() {
+      let s = ground('#ece6f7', 140);
+      s += `<path d="M60 140 L60 100 L100 100" stroke="#9aa5b5" stroke-width="8" fill="none" stroke-linejoin="round"/><rect x="40" y="70" width="40" height="70" rx="12" fill="#b9a3e8"/>${label(60, 110, 'SiH₄', 11, '#fff')}`;
+      s += `<g class="o-pop" style="--d:.5s">${flame(118, 104, 1.1, '#ff7a1a', '#ffd23f')}</g>`;
+      s += puffs({ n: 6, x0: 130, x1: 200, y: 86, h: 60, r: [10, 16], labels: ['SiO₂', '', 'H₂O'], fill: 'rgba(255,255,255,.9)', start: .8, textFill: '#8a7aa6' });
+      for (let i = 0; i < 12; i++) s += `<circle class="o-pop" style="--d:${f1(1.2 + i * .15)}s" cx="${f1(R(150, 290))}" cy="${f1(R(128, 138))}" r="${f1(R(2, 4))}" fill="#fff" stroke="#d9d0ec"/>`;
+      s += `<g class="o-pop" style="--d:3s">${label(240, 40, 'pouf ! de la silice', 12, '#8a7aa6')}</g>`;
+      return { bg: 'linear-gradient(#e6f3ff, #f6f0ff)', svg: s };
+    },
+
+    tarnish() {
+      let s = ground('#f1e6ff', 140);
+      s += `<circle cx="160" cy="88" r="38" fill="none" stroke="#dfe5ee" stroke-width="13"/>
+            <circle class="o-fade" style="--d:1s;--t:3s" cx="160" cy="88" r="38" fill="none" stroke="#4a4552" stroke-width="13"/>
+            <path d="M142 40 L178 40 L186 50 L160 68 L134 50Z" fill="#bfe9ff" stroke="#fff" stroke-width="2"/>`;
+      s += puffs({ n: 3, x0: 60, x1: 90, y: 100, h: 30, labels: ['H₂S'], fill: 'rgba(240,240,190,.7)', textFill: '#7a6a30' });
+      s += puffs({ n: 3, x0: 230, x1: 260, y: 100, h: 30, labels: ['O₂'], fill: 'rgba(255,200,210,.6)', textFill: '#ff4f6d', start: .6 });
+      s += `<g class="o-pop" style="--d:4.2s"><g class="i-sway">${label(236, 52, '🧽', 26)}</g></g>`;
+      s += `<g class="o-pop" style="--d:4.2s">${label(160, 152, 'Ag₂S : un coup de chiffon et ça brille !', 11, '#6b5a8a')}</g>`;
+      return { bg: 'linear-gradient(#f6f0ff, #fff0f8)', svg: s };
+    },
+
+    thermite() {
+      let s = ground('#6d6a7a', 132);
+      s += `<rect x="20" y="126" width="280" height="8" fill="#9aa5b5"/><rect x="20" y="128" width="280" height="2" fill="#dfe5ee"/>`;
+      s += `<path d="M130 52 L190 52 L178 100 L142 100Z" fill="#b5541c" stroke="#7a3a1e" stroke-width="3"/>${label(160, 76, 'Al + Fe₂O₃', 10, '#fff')}`;
+      s += `<path class="o-draw" style="--d:1s;--t:1.2s" pathLength="100" d="M160 100 L160 124" stroke="#ffb703" stroke-width="10" stroke-linecap="round"/>`;
+      s += `<rect class="o-grow" style="--d:2s;--t:1.2s" x="140" y="118" width="40" height="10" rx="4" fill="#ffd23f"/>`;
+      for (let i = 0; i < 18; i++) {
+        const a = R(-Math.PI, 0), d = R(20, 60);
+        s += `<circle class="o-pop" style="--d:${f1(.8 + R(0, 2))}s" cx="${f1(160 + Math.cos(a) * d * 1.6)}" cy="${f1(56 + Math.sin(a) * d)}" r="${f1(R(1.5, 3))}" fill="${['#fff6c4', '#ffb703', '#fff'][i % 3]}"/>`;
+      }
+      s += `<g class="o-pop" style="--d:3.2s">${label(250, 112, 'fer fondu !', 12, '#ffd23f')}</g>`;
+      return { bg: 'linear-gradient(#2d1b4e, #7a4a8a)', svg: s };
+    },
+
+    pyrite() {
+      let s = ground('#5b4a6e', 140);
+      const cube = (x, y, k, cls = '') => `<g class="${cls}" transform="translate(${x} ${y}) scale(${k})"><path d="M-14 -7 L0 -14 L14 -7 L0 0Z" fill="#ffe98a"/><path d="M-14 -7 L0 0 L0 16 L-14 9Z" fill="#e6c13a"/><path d="M0 0 L14 -7 L14 9 L0 16Z" fill="#c49a1e"/></g>`;
+      s += `<path d="M90 140 L104 40 L216 40 L230 140Z" fill="#6d5a8a"/><rect class="i-glow-fill" x="122" y="70" width="76" height="56" rx="8" fill="#ff7a1a"/>`;
+      s += cube(146, 104, 1, 'o-shrink') + cube(172, 110, .8, 'o-shrink');
+      s += puffs({ n: 5, x0: 130, x1: 190, y: 36, h: 32, r: [10, 13], labels: ['SO₂'], fill: 'rgba(240,235,200,.7)', textFill: '#5c574f', start: .8 });
+      s += cube(46, 120, 1.4) + label(46, 152, 'or des fous ?', 10, '#ffe98a') + sparkles(4, 26, 66, 92, 130, 0, '#fff6c4');
+      s += `<g class="o-pop" style="--d:2.4s"><path d="M252 136 Q270 116 288 136Z" fill="#b5541c"/>${label(270, 152, 'Fe₂O₃', 11, '#ffb27d')}</g>`;
+      return { bg: 'linear-gradient(#2d1b4e, #6a4a7e)', svg: s };
+    },
+
     tooth() {
       let s = '';
       s += `<g class="i-sway" style="--d:.3s"><path d="M40 120 L90 70" stroke="#fff" stroke-width="10" stroke-linecap="round"/>

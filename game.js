@@ -23,6 +23,9 @@
     Pb: { name: 'Plomb',     color: '#5c6b8a', text: '#ffffff', adj: 'ardoise' },
     I:  { name: 'Iode',      color: '#5a189a', text: '#ffffff', adj: 'violettes' },
     P:  { name: 'Phosphore', color: '#a8e05f', text: '#2b4205', adj: 'vert pomme' },
+    Si: { name: 'Silicium',  color: '#cdb68c', text: '#4a3a1c', adj: 'couleur sable' },
+    F:  { name: 'Fluor',     color: '#8af0c8', text: '#0c4a36', adj: 'vert menthe' },
+    S:  { name: 'Soufre',    color: '#ffe14d', text: '#5a4500', adj: 'jaunes' },
   };
 
   const MAX_COEF = 12;
@@ -134,7 +137,7 @@
 
   // on note tout ce qui est ouvert, pour qu'une mise à jour ne le reverrouille pas
   function rememberOpen() {
-    if (UNLOCK_ALL) return;
+    if (UNLOCK_ALL) { persist(); return; }
     LEVELS.forEach((level, li) => level.questions.forEach((q, qi) => { if (isUnlocked(li, qi)) save.open[q.id] = 1; }));
     persist();
   }
@@ -474,8 +477,12 @@
     } catch (e) { delete d.dataset.vt; fn(); }
   }
   const centerXY = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-  function goHome() { const from = currentIsland; stopBoss(); closeWin(); showScreen('home'); showMap(from); }
-  function goIsland(ii) { stopBoss(); closeWin(); showScreen('home'); showIsland(ii); }
+  // une nouvelle version est arrivée : on recharge dès qu'on n'est plus dans un exercice (la progression est dans localStorage)
+  let updateReady = false;
+  window.pcUpdateReady = () => { updateReady = true; if ($('#screen-game').hidden && $('#win-modal').hidden && $('#discover').hidden && $('#welcome-modal').hidden) location.reload(); };
+  const reloadIfUpdate = () => { if (updateReady) { location.reload(); return true; } return false; };
+  function goHome() { if (reloadIfUpdate()) return; const from = currentIsland; stopBoss(); closeWin(); showScreen('home'); showMap(from); }
+  function goIsland(ii) { if (reloadIfUpdate()) return; stopBoss(); closeWin(); showScreen('home'); showIsland(ii); }
 
   function updateTotals() {
     const t = Object.values(save.stars).reduce((a, b) => a + b, 0);
@@ -496,8 +503,8 @@
 
   /* ---------- la carte de l'archipel ---------- */
   const MAP = {
-    wide: { w: 1000, h: 640, R: 88, pos: { air: [190, 440], carbone: [420, 180], metaux: [570, 465], acides: [845, 390], vivant: [805, 140] } },
-    tall: { w: 600, h: 980, R: 100, pos: { air: [170, 810], metaux: [430, 640], carbone: [170, 470], acides: [430, 290], vivant: [170, 130] } },
+    wide: { w: 1000, h: 640, R: 84, pos: { air: [170, 450], carbone: [330, 175], metaux: [480, 470], vivant: [620, 160], acides: [790, 440], cristaux: [880, 170] } },
+    tall: { w: 600, h: 1100, R: 96, pos: { air: [160, 960], metaux: [440, 820], carbone: [160, 650], acides: [440, 500], vivant: [160, 340], cristaux: [440, 160] } },
   };
   let currentIsland = null, mapKind = null;
 
@@ -586,6 +593,19 @@
         <path d="M0 -20 L14 4 H-14Z" fill="#ffd23f" stroke="#2f2f3d" stroke-width="2.5" stroke-linejoin="round"/><rect x="-1.5" y="-11" width="3" height="8" rx="1" fill="#2f2f3d"/><circle cy="0" r="1.8" fill="#2f2f3d"/></g></g>
       <rect x="12" y="-34" width="10" height="10" fill="#fff" stroke="#d9d0ec" transform="rotate(12 17 -29)"/><rect x="26" y="-26" width="7" height="7" fill="#fff" stroke="#d9d0ec" transform="rotate(-10 29 -22)"/>${sparkle(20, -40, .5, '#fff')}`;
     },
+    cristaux: () => {
+      const gem = (x, y, w, h, c1, c2, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M${-w / 2} 0 L${-w / 2} ${-h + w * .6} L0 ${-h} L${w / 2} ${-h + w * .6} L${w / 2} 0Z" fill="${c1}" stroke="${c2}" stroke-width="1.5"/><path d="M0 ${-h} L0 0 M${-w / 2} ${-h + w * .6} L0 ${-h + w} L${w / 2} ${-h + w * .6}" stroke="#fff" stroke-width="1.2" fill="none" opacity=".7"/></g>`;
+      const cube = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-10 -5 L0 -10 L10 -5 L0 0Z" fill="#ffe98a"/><path d="M-10 -5 L0 0 L0 11 L-10 6Z" fill="#e6c13a"/><path d="M0 0 L10 -5 L10 6 L0 11Z" fill="#c49a1e"/></g>`;
+      return `<path d="M-74 28 Q-76 -38 -30 -46 Q8 -50 14 -6 L14 28Z" fill="#8c7aa8"/><path d="M-62 28 Q-62 -22 -30 -28 Q0 -30 2 0 L2 28Z" fill="#3e2f58"/>
+        ${[[-44, -8], [-22, 4], [-34, 16]].map(([x, y], k) => `<circle cx="${x}" cy="${y}" r="2.2" fill="#d6b8ff">${loop('opacity', '.2;1;.2', 2, k * .6)}</circle>`).join('')}
+        <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="3s" repeatCount="indefinite"/>
+          ${gem(44, 24, 16, 52, '#b07cff', '#7d48e0', -14)}${gem(60, 26, 18, 66, '#c9a2ff', '#7d48e0')}${gem(76, 26, 14, 44, '#a874ff', '#7d48e0', 16)}</g>
+        <ellipse cx="60" cy="0" rx="26" ry="30" fill="#e5d4ff" opacity="0">${loop('opacity', '0;.45;0', 2.4)}</ellipse>
+        ${gem(26, 40, 10, 26, '#ff9ec8', '#e0245e', -10)}${gem(36, 42, 8, 18, '#7fd4ff', '#2f6fe0', 12)}
+        ${gem(-14, -40, 9, 22, '#ffe14d', '#d4a800', -8)}${gem(-4, -40, 7, 15, '#ffe14d', '#d4a800', 14)}
+        ${cube(-56, 44, 1.2)}${cube(-40, 50, .8)}
+        ${sparkle(50, -44, 0, '#fff')}${sparkle(80, -20, .8, '#fff')}${sparkle(-60, 34, .4, '#ffe98a')}${sparkle(30, 20, 1.2, '#fff')}`;
+    },
     vivant: () => `${tree(4, -18, 1.1, .7)}
       <g font-size="36" text-anchor="middle">
         <g transform="translate(-48 28)"><text>🐰<animateTransform attributeName="transform" type="translate" values="0 0;0 -12;0 0;0 0" keyTimes="0;.2;.4;1" dur="1.6s" repeatCount="indefinite"/></text></g>
@@ -599,10 +619,10 @@
         <path d="M0 0 C-9 -11 -13 3 0 0 C9 -11 13 3 0 0" fill="#ff8fd0">${loop('d', 'M0 0 C-9 -11 -13 3 0 0 C9 -11 13 3 0 0;M0 0 C-3 -11 -5 3 0 0 C3 -11 5 3 0 0;M0 0 C-9 -11 -13 3 0 0 C9 -11 13 3 0 0', .4)}</path></g>`,
   };
 
-  const LINKS = [['air', 'carbone'], ['air', 'metaux'], ['carbone', 'metaux'], ['carbone', 'vivant'], ['metaux', 'acides'], ['acides', 'vivant']];
+  const LINKS = [['air', 'carbone'], ['air', 'metaux'], ['carbone', 'metaux'], ['carbone', 'vivant'], ['metaux', 'acides'], ['acides', 'vivant'], ['acides', 'cristaux'], ['vivant', 'cristaux']];
   const MAP_EXTRA = {
-    wide: { compass: [930, 555], whale: [95, 95], islets: [[40, 605, 18], [965, 40, 20]] },
-    tall: { compass: [540, 895], whale: [515, 80], islets: [[577, 500, 15], [55, 958, 12]] },
+    wide: { compass: [945, 590], whale: [95, 80], islets: [[40, 605, 18], [630, 600, 16]] },
+    tall: { compass: [545, 1040], whale: [110, 110], islets: [[570, 660, 14], [40, 490, 12]] },
   };
   const compass = (x, y) => `<g transform="translate(${x} ${y})"><g><animateTransform attributeName="transform" type="rotate" values="-6;6;-6" dur="5s" repeatCount="indefinite"/>
     <circle r="30" fill="#fff" opacity=".55"/><path d="M0 -27 L6 0 L0 27 L-6 0Z" fill="#ff6fb5"/><path d="M-27 0 L0 6 L27 0 L0 -6Z" fill="#8b5cf6"/><circle r="4" fill="#fff"/></g>
@@ -723,6 +743,7 @@
     metaux: ['⚙️', '🔩', '🧲', '🪙', '⛓️', '🔧', '🔥', '🛠️'],
     acides: ['🫧', '⚠️', '🧪', '🧂', '💨', '🍋', '🪵', '⚗️'],
     vivant: ['🐰', '🌻', '🐞', '🦔', '🦋', '🐸', '🐿️', '🐦'],
+    cristaux: ['💎', '🔮', '✨', '🪨', '💜', '🟡', '⛏️', '💍'],
   };
   let hopFrom = null;      // la question qu'on vient de réussir : la perle sautera de là jusqu'à la suivante
   function stoneHTML(li, qi, k, nxt) {
@@ -1284,12 +1305,15 @@
   const SR = 19;   // rayon d'un emplacement
   let picked = null;
 
-  const valence = { H: 1, O: 2, N: 3, C: 4, Cl: 1 };   // nombre de « mains »
+  const valence = { H: 1, O: 2, N: 3, C: 4, Cl: 1, Si: 4, F: 1, S: 2 };   // nombre de « mains »
   const ATOM_CARD = {
     H: 'Le plus petit et le plus léger atome de l\'Univers. Il y en a dans l\'eau.',
     O: 'Le gaz que tes poumons vont chercher : environ 1/5 de l\'air.',
     C: 'L\'atome du charbon, des mines de crayon et des diamants. La base du vivant.',
     Cl: 'L\'atome du sel de cuisine et de l\'eau de Javel. Il n\'a qu\'une seule main.',
+    Si: 'L\'atome du sable, du quartz et du verre. 4 mains, comme le carbone.',
+    F: 'L\'atome du dentifrice et de la fluorine. Une seule main, comme le chlore.',
+    S: 'L\'atome jaune des volcans. Cousin de l\'oxygène : 2 mains.',
     N: 'Presque 4/5 de l\'air ! On en met dans les engrais. Son symbole N vient de son autre nom, « nitrogène ».',
   };
   const OFFSETS = { 1: [0], 2: [-5.5, 5.5], 3: [-10, 0, 10] };

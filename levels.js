@@ -187,6 +187,41 @@
   ];
 
   /* ---------- Molécules ajoutées ---------- */
+  /* ---------- La Grotte aux Cristaux : les pierres précieuses sont faites de perles-atomes ---------- */
+  const CRISTAUX = [
+    atom('g1', 'build', 'Si', 28, 'Silicium 28', 'Le silicium est le n°14 du tableau.',
+      'Le silicium est l\'atome du sable, du quartz et du verre. Après l\'oxygène, c\'est l\'atome le plus courant dans les roches de la Terre !'),
+    atom('g2', 'hands', 'Si', 28, 'Les mains du silicium', 'Compte les places vides sur mon dernier anneau.',
+      'Comme le carbone, le silicium a 4 mains : dans le quartz, chaque silicium tient 4 oxygènes, qui forment un cristal solide et transparent.', { choices: [2, 3, 4, 5] }),
+    atom('g3', 'build', 'F', 19, 'Fluor 19', 'Le fluor est le n°9 du tableau.',
+      'Le fluor est l\'atome le plus « gourmand » d\'électrons. On le trouve dans le dentifrice (il protège l\'émail des dents) et dans la fluorine, une pierre souvent violette.'),
+    atom('g4', 'ion', 'F', 19, 'Le fluor devient F⁻', 'Le fluor veut devenir l\'ion <b>F⁻</b> : une charge −1.',
+      'Il ne manque qu\'un électron au fluor : il l\'attrape très facilement et devient F⁻, l\'ion fluorure du dentifrice.', { charge: -1 }),
+    atom('g5', 'who', 'S', 32, 'L\'atome jaune des volcans', 'Compte mes protons, puis cherche ce numéro dans le tableau.',
+      'Le soufre (n°16) forme de beaux cristaux jaunes autour des volcans. Il est cousin de l\'oxygène : 2 mains lui aussi.', { choices: ['P', 'S', 'Cl', 'Si'] }),
+    build('g6', 'SiH4', 'Silane', 'Le cousin du méthane, avec l\'atome du sable au centre.',
+      [['Si', 0, 0], ['H', 0, -1], ['H', 1, 0], ['H', 0, 1], ['H', -1, 0]], [[0, 1, 1], [0, 2, 1], [0, 3, 1], [0, 4, 1]],
+      'Le silicium a 4 mains, comme le carbone : SiH₄ ressemble à CH₄. Mais lui s\'enflamme tout seul au contact de l\'air !'),
+    build('g7', 'HF', 'Fluorure d\'hydrogène', 'Un acide si fort qu\'il grave le verre.',
+      [['H', -.6, 0], ['F', .6, 0]], [[0, 1, 1]],
+      'Le fluor n\'a qu\'une main, comme le chlore : HF ressemble à HCl. Les artisans verriers l\'utilisent pour graver des dessins sur le verre.'),
+    build('g8', 'H2S', 'Sulfure d\'hydrogène', 'Le gaz qui sent l\'œuf pourri.',
+      [['S', 0, 0], ['H', -1, .65], ['H', 1, .65]], [[0, 1, 1], [0, 2, 1]],
+      'Le soufre a 2 mains, comme l\'oxygène : H₂S a la même forme pliée que H₂O. Mais quelle odeur… d\'œuf pourri !'),
+    eq('g9', 'Les cristaux jaunes du volcan', ['H2S', 'SO2'], ['S', 'H2O'], [2, 1, 3, 2], { type: 'sulfur' },
+      'Près des volcans, deux gaz soufrés se rencontrent et déposent du soufre pur : de jolis cristaux jaunes tout autour des fumerolles.'),
+    eq('g10', 'Le silane qui s\'enflamme', ['SiH4', 'O2'], ['SiO2', 'H2O'], [1, 2, 1, 2], { type: 'silane' },
+      'Le silane s\'enflamme tout seul à l\'air et laisse une fumée blanche de silice (SiO₂) : c\'est la même matière que le quartz et le sable.'),
+    eq('g11', 'La fluorine violette', ['CaCl2', 'NaF'], ['CaF2', 'NaCl'], [1, 2, 1, 2], { type: 'precipitate', cloud: '#b07cff', start: 'rgba(220,240,255,.8)', lab: 'CaF₂' },
+      'Mélange deux eaux transparentes et pouf : des grains blancs de fluorure de calcium apparaissent. Dans la nature, la fluorine forme des cubes violets, verts ou bleus.'),
+    eq('g12', 'Le bijou d\'argent qui noircit', ['Ag', 'H2S', 'O2'], ['Ag2S', 'H2O'], [4, 2, 1, 2, 2], { type: 'tarnish' },
+      'Les bijoux en argent noircissent avec le temps : un peu de H₂S dans l\'air suffit à former une fine couche noire de sulfure d\'argent. Un petit coup de chiffon, et ça brille à nouveau !'),
+    eq('g13', 'La soudure des rails', ['Al', 'Fe2O3'], ['Al2O3', 'Fe'], [2, 1, 1, 2], { type: 'thermite' },
+      'L\'aluminium arrache l\'oxygène de la rouille dans une chaleur énorme : le fer fond ! On s\'en sert pour souder les rails de train.'),
+    eq('g14', 'L\'or des fous', ['FeS2', 'O2'], ['Fe2O3', 'SO2'], [4, 11, 2, 8], { type: 'pyrite' },
+      'La pyrite brille comme de l\'or, mais c\'est du fer et du soufre : on l\'appelle « l\'or des fous ». Chauffée dans l\'air, elle se transforme en rouille et en SO₂.'),
+  ];
+
   const MORE = [
     build('m1', 'HCl', 'Acide chlorhydrique', 'L\'acide que ton estomac fabrique pour digérer.',
       [['H', -.6, 0], ['Cl', .6, 0]], [[0, 1, 1]],
@@ -207,14 +242,17 @@
     C2H5OH: ['C\'est un éthane (2 atomes du charbon) où s\'est glissé un atome du gaz qu\'on respire.', 'Une chaîne de 3 perles, entourée de 6 petites identiques.'],
     CH3COOH: ['J\'ai 2 atomes du charbon, 2 du gaz qu\'on respire et 4 des plus légers.', '2 identiques au centre ; l\'un tient 2 perles d\'une autre sorte, dont une par un double fil.'],
     HCl: ['Je suis fait du gaz le plus léger de l\'Univers et d\'un atome du sel de cuisine.', '2 perles différentes, tenues par un seul fil.'],
+    SiH4: ['Comme le méthane, mais l\'atome du centre vient du sable.', 'Une perle au centre, entourée de 4 petites identiques.'],
+    HF: ['L\'atome du dentifrice, accroché au plus petit des atomes.', 'Juste 2 perles qui se tiennent la main.'],
+    H2S: ['Comme l\'eau, mais avec l\'atome jaune des volcans.', 'Pliée comme un boomerang : une perle au sommet, une petite de chaque côté.'],
     C3H8: ['Comme l\'éthane, mais avec un atome du charbon de plus.', 'Une chaîne de 3 identiques, entourée de 8 petites identiques.'],
   };
-  [...L1, ...L2, ...L3, ...BONUS, ...MORE].forEach(q => { if (q.type === 'build') q.hints = HINTS[q.formula]; });
+  [...L1, ...L2, ...L3, ...BONUS, ...MORE, ...CRISTAUX].forEach(q => { if (q.type === 'build') q.hints = HINTS[q.formula]; });
 
   /* ---------- L'archipel : chaque île est un thème, ses étapes montent en difficulté ----------
      On range les questions par identifiant : déplacer une question ne change rien à la progression. */
   const Q = {};
-  [...L1, ...L2, ...L3, ...X, ...BONUS, ...MEET, ...ATOMS, ...MORE].forEach(q => { if (Q[q.id]) console.error('Identifiant en double : ' + q.id); Q[q.id] = q; });
+  [...L1, ...L2, ...L3, ...X, ...BONUS, ...MEET, ...ATOMS, ...MORE, ...CRISTAUX].forEach(q => { if (Q[q.id]) console.error('Identifiant en double : ' + q.id); Q[q.id] = q; });
   Q.a2.tuto = 1;   // première équation : la mascotte explique les + et −
   Q.a7.tuto = 2;
   Q.a1.start = [2, 2, 1];
@@ -223,6 +261,11 @@
 
   // les petites histoires animées qui suivent chaque atome réussi
   const STORY = {
+    g1: { pics: [['🏖️', 'le sable'], ['🪟', 'le verre'], ['💻', 'les puces']] },
+    g2: { pics: [['✋', '4 mains'], ['💎', 'le quartz'], ['🪨', 'les roches']] },
+    g3: { pics: [['🦷', 'le dentifrice'], ['🍳', 'les poêles'], ['💜', 'la fluorine']] },
+    g4: { partner: 'Na', result: ['🦷', 'NaF, le dentifrice'] },
+    g5: { pics: [['🌋', 'les volcans'], ['🟡', 'tout jaune'], ['🥚', 'les œufs']] },
     r1: { pics: [['💧', 'l\'eau'], ['☀️', 'le Soleil'], ['🎈', 'tout léger']] },
     r2: { pics: [['🫁', 'tes poumons'], ['💧', 'l\'eau'], ['🔥', 'le feu']] },
     r3: { pics: [['✏️', 'la mine'], ['🌳', 'le bois'], ['💎', 'le diamant']] },
@@ -263,6 +306,9 @@
     { id: 'vivant', name: 'Jardin du Vivant', short: 'Vivant', emoji: '🌿', color: '#2fbf71', land: '#6fd37e', bossTime: 90, after: 'carbone-mol',
       about: 'Les plantes, la respiration, le pain… et tes os.',
       stages: { atom: ['p15', 'p16', 'p17'], reac: ['c2', 'c5', 'c8'], ion: ['x8'] } },
+    { id: 'cristaux', name: 'La Grotte aux Cristaux', short: 'Cristaux', emoji: '💎', color: '#9b6dff', land: '#d9ccf2', bossTime: 150, after: 'acides-reac',
+      about: 'Quartz, fluorine, pyrite : les pierres précieuses sont faites de perles-atomes.',
+      stages: { atom: ['g1', 'g2', 'g3', 'g4', 'g5'], mol: ['g6', 'g7', 'g8'], reac: ['g9', 'g10', 'g11', 'g12', 'g13', 'g14'] } },
   ];
   const STAGES = { meet: ['👋', 'Faisons connaissance'], atom: ['⚛️', 'Les atomes'], mol: ['🔧', 'Les molécules'], reac: ['⚗️', 'Les réactions'], ion: ['⚡', 'Expert · les ions'] };
 

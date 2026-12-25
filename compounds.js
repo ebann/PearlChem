@@ -89,6 +89,17 @@
     'Ca3(PO4)2': () => shadow + `<g class="i-sway"><path d="M30 72 L70 32" stroke="#fff" stroke-width="15" stroke-linecap="round"/><circle cx="24" cy="68" r="10" fill="#fff"/><circle cx="34" cy="78" r="10" fill="#fff"/><circle cx="66" cy="24" r="10" fill="#fff"/><circle cx="76" cy="34" r="10" fill="#fff"/></g>${sparkles(4, 15, 85, 15, 85)}`,
     'Al^3+': () => ions('rgba(220,235,250,.8)', 'Al³⁺', '#7fa3c7'),
     Zn: () => metal('#8fb8c2', '#5f8792', 'Zn'),
+    S: () => crystals('#ffe14d', '#d4a800'),
+    SiH4: () => gasTank('#b9a3e8', 'Silane'),
+    HF: () => shadow + `<path d="M22 30 L26 88 L74 88 L78 30Z" fill="rgba(220,240,255,.55)" stroke="#fff" stroke-width="2"/><path d="M34 46 Q42 38 50 48 T66 46 M36 62 L46 70 L56 58 L64 68" stroke="#9fb4cc" stroke-width="2.5" fill="none" stroke-linecap="round"/><g class="i-twinkle">${txt(50, 82, '✨', 12)}</g>`,
+    H2S: () => shadow + `<g class="i-bob"><ellipse cx="44" cy="62" rx="20" ry="26" fill="#fff8e6" stroke="#e6d6b0" stroke-width="2"/><path d="M30 52 L36 58 L42 50 L48 58 L54 50 L60 58" stroke="#e6d6b0" stroke-width="2" fill="none"/></g>${bubbles({ n: 6, x0: 60, x1: 84, y: 54, h: 40, r: [3, 6], fill: '#d9f07a' })}${txt(78, 24, '🤢', 14)}`,
+    FeS2: () => shadow + `<g class="i-bob"><path d="M22 52 L46 40 L70 52 L46 64Z" fill="#ffe98a"/><path d="M22 52 L46 64 L46 88 L22 76Z" fill="#e6c13a"/><path d="M46 64 L70 52 L70 76 L46 88Z" fill="#c49a1e"/><path d="M56 30 L70 23 L84 30 L70 37Z" fill="#ffe98a"/><path d="M56 30 L70 37 L70 51 L56 44Z" fill="#e6c13a"/><path d="M70 37 L84 30 L84 44 L70 51Z" fill="#c49a1e"/></g>${sparkles(6, 16, 88, 14, 70)}`,
+    SiO2: () => shadow + [[34, 88, 14, 54, '#f2ecff'], [54, 88, 16, 66, '#e9dcff'], [72, 88, 12, 42, '#f7f2ff']].map(([x, y, w, h, c]) =>
+      `<path d="M${x - w / 2} ${y} L${x - w / 2} ${y - h + 10} L${x} ${y - h} L${x + w / 2} ${y - h + 10} L${x + w / 2} ${y}Z" fill="${c}" stroke="#b9a3e8" stroke-width="1.5"/><path d="M${x} ${y - h} L${x} ${y}" stroke="#fff" stroke-width="2"/>`).join('') + sparkles(6, 18, 84, 16, 70),
+    NaF: () => shadow + `<g class="i-sway"><rect x="20" y="52" width="60" height="22" rx="8" fill="#fff" stroke="#c9d3df" stroke-width="2"/><rect x="70" y="56" width="16" height="14" rx="3" fill="#3fb5ff"/><path d="M24 50 Q34 34 44 46 Q52 30 62 44" stroke="#7fd4ff" stroke-width="7" fill="none" stroke-linecap="round"/></g>${txt(40, 68, 'NaF', 10, '#3fb5ff')}`,
+    CaF2: () => shadow + `<g class="i-bob"><path d="M24 50 L50 36 L76 50 L50 64Z" fill="#d6b8ff"/><path d="M24 50 L50 64 L50 90 L24 76Z" fill="#a874ff"/><path d="M50 64 L76 50 L76 76 L50 90Z" fill="#7d48e0"/></g>${sparkles(6, 14, 86, 14, 70)}`,
+    Ag2S: () => shadow + `<circle cx="50" cy="60" r="25" fill="none" stroke="#5a5566" stroke-width="10"/><circle cx="50" cy="60" r="25" fill="none" stroke="#8a8596" stroke-width="2"/><path d="M38 30 L62 30 L68 38 L50 52 L32 38Z" fill="#bfe9ff" stroke="#fff"/><g class="i-sway">${txt(80, 28, '🧽', 16)}</g>`,
+    SO2: () => shadow + `<path d="M20 90 L38 52 L50 62 L62 46 L80 90Z" fill="#8a7d70"/><path d="M45 58 L50 50 L55 58Z" fill="#ffb347"/>${bubbles({ n: 7, x0: 42, x1: 58, y: 48, h: 40, r: [4, 8], fill: '#f4f0b8' })}${txt(74, 26, 'SO₂', 12, '#8a7d70')}`,
     'Zn^2+': () => shadow + `<rect x="28" y="30" width="44" height="60" rx="11" fill="#fff" stroke="#c9d3df" stroke-width="2"/><rect x="32" y="16" width="36" height="16" rx="5" fill="#ff9f1c"/>${txt(50, 56, 'crème', 11, '#c45f00')}${txt(50, 70, 'au zinc', 11, '#c45f00')}`,
   };
 
@@ -146,6 +157,16 @@
     'Ca3(PO4)2': I('Phosphate de calcium', 'Tes os et tes dents.'),
     'Al^3+': I('Ion aluminium', 'Il aide à clarifier l\'eau des stations de traitement.'),
     Zn: I('Zinc', 'Gouttières et piles.'),
+    S: I('Soufre', 'De beaux cristaux jaunes près des volcans.'),
+    SiH4: I('Silane', 'Un gaz qui s\'enflamme tout seul à l\'air ; on s\'en sert pour fabriquer les puces électroniques.'),
+    HF: I('Fluorure d\'hydrogène', 'Dissous dans l\'eau, il grave le verre (très dangereux, réservé aux pros !).'),
+    H2S: I('Sulfure d\'hydrogène', 'L\'odeur d\'œuf pourri des volcans et des sources chaudes.'),
+    FeS2: I('Pyrite (« l\'or des fous »)', 'Des cubes dorés qu\'on trouve dans les roches.'),
+    SiO2: I('Silice (quartz)', 'Le sable, le quartz, l\'améthyste… et le verre.'),
+    NaF: I('Fluorure de sodium', 'Dans le dentifrice, pour protéger les dents.'),
+    CaF2: I('Fluorine', 'Une pierre aux couleurs vives, souvent violette.'),
+    Ag2S: I('Sulfure d\'argent', 'La couche noire sur les vieux bijoux en argent.'),
+    SO2: I('Dioxyde de soufre', 'Il sort des volcans ; dans l\'air, il peut former des pluies acides.'),
     'Zn^2+': I('Ion zinc', 'Dans des crèmes pour la peau.'),
   };
 
@@ -158,12 +179,16 @@
     C2H4: 'tétra|hydrure| de |di|carbone', C2H6: 'hexa|hydrure| de |di|carbone', C3H8: 'octa|hydrure| de |tri|carbone',
     NaCl: 'chlorure| de |sodium', MgO: 'oxyde| de |magnésium', HCl: 'chlorure| d’|hydrogène',
     MgCl2: 'di|chlorure| de |magnésium', CaCl2: 'di|chlorure| de |calcium', AlCl3: 'tri|chlorure| d’|aluminium',
+    SiH4: 'tétra|hydrure| de |silicium', HF: 'fluorure| d’|hydrogène', H2S: 'sulfure| de |di|hydrogène',
+    SiO2: 'di|oxyde| de |silicium', SO2: 'di|oxyde| de |soufre', FeS2: 'di|sulfure| de |fer',
+    NaF: 'fluorure| de |sodium', CaF2: 'di|fluorure| de |calcium', Ag2S: 'sulfure| de |di|argent',
     Al2O3: 'tri|oxyde| de |di|aluminium', Fe2O3: 'tri|oxyde| de |di|fer', PbI2: 'di|iodure| de |plomb',
   };
   const PREFIX = { di: 2, tri: 3, 'tétra': 4, hexa: 6, octa: 8 };
   const ROOT = {
     'hydrogène': 'H', hydrure: 'H', 'oxygène': 'O', oxyde: 'O', azote: 'N', carbone: 'C', chlore: 'Cl', chlorure: 'Cl', iodure: 'I',
     sodium: 'Na', 'magnésium': 'Mg', calcium: 'Ca', aluminium: 'Al', fer: 'Fe', plomb: 'Pb',
+    silicium: 'Si', fluorure: 'F', soufre: 'S', sulfure: 'S', argent: 'Ag',
   };
   // open = true : les morceaux sont déjà décodés ; sinon on les touche
   function code(f, open = false) {
