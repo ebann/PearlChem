@@ -24,6 +24,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; min-height: 100%; }
+html { scrollbar-gutter: stable; }
 body {
   font-family: 'Fredoka', 'Baloo 2', 'Trebuchet MS', system-ui, sans-serif;
   color: var(--ink);
