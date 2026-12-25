@@ -1,5 +1,5 @@
 /* PearlChem — hors ligne. En ligne : toujours la dernière version ; sinon : la copie gardée. */
-const CACHE = 'pearlchem-v19';
+const CACHE = 'pearlchem-v20';
 const FILES = [
   "./",
   "index.html",
@@ -7,6 +7,7 @@ const FILES = [
   "scenes.js",
   "compounds.js",
   "levels.js",
+  "lab.js",
   "game.js",
   "manifest.webmanifest",
   "icons/icon-192.png",

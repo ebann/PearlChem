@@ -101,7 +101,7 @@
      ========================================================= */
   const LEVELS = window.LEVELS, ISLANDS = window.ISLANDS;
   const SAVE_KEY = 'pearlchem.v2';
-  const blank = () => ({ stars: {}, crowns: {}, collection: {}, atoms: {}, open: {}, muted: false, name: '', v: 0, tuto: {} });
+  const blank = () => ({ stars: {}, crowns: {}, collection: {}, atoms: {}, open: {}, lab: {}, muted: false, name: '', v: 0, tuto: {} });
   const save = (() => {
     try { return Object.assign(blank(), JSON.parse(localStorage.getItem(SAVE_KEY))); }
     catch (e) { return blank(); }
@@ -153,7 +153,28 @@
   }
 
   const compoundsOf = q => q.type === 'build' ? [q.formula] : q.type === 'atom' ? [] : [...q.r, ...q.p];
-  const ALL_COMPOUNDS = [...new Set(LEVELS.flatMap(l => l.questions.flatMap(compoundsOf)))];
+  /* ---------- le Labo : chaque réaction devient une question d'équilibrage ---------- */
+  const rxKey = (r, p) => [...r].sort().join('+') + '>' + [...p].sort().join('+');
+  const ISLAND_EQ = LEVELS.flatMap(l => l.questions.filter(q => q.type === 'eq'));
+  const LAB_Q = window.LAB.REACTIONS.map(x => {
+    const key = rxKey(x.r, x.p), twin = ISLAND_EQ.find(q => rxKey(q.r, q.p) === key);
+    return { id: 'lab:' + key, key, rkey: [...x.r].sort().join('+'), type: 'eq', lab: true, heat: x.heat, r: x.r, p: x.p, sol: x.sol,
+      name: x.name || twin.name, fact: x.fact || twin.fact,
+      scene: x.scene && x.scene.type === 'lab' ? { tag: x.p.filter(f => f !== 'H2O' || x.p.length === 1).map(formulaText).join(' + '), ...x.scene } : x.scene || twin.scene };
+  });
+  // les ingrédients : les atomes découverts (en corps pur : O -> O₂…) et les molécules du coffret
+  const PURE = { H: 'H2', O: 'O2', N: 'N2', Cl: 'Cl2', F: 'F2' };
+  const LAB_ALL = [...new Set(LAB_Q.flatMap(q => [...q.r, ...q.p]))];
+  function labShelf() {
+    const set = new Set();
+    if (UNLOCK_ALL) LAB_ALL.forEach(f => set.add(f));
+    Object.keys(save.atoms).forEach(k => { const el = ATOM_INFO[k] && ATOM_INFO[k].el; if (el) set.add(PURE[el] || el); });
+    Object.keys(save.collection).forEach(f => { if (!f.includes('^')) set.add(f); });
+    return set;
+  }
+  const labPossible = (shelf = labShelf()) => LAB_Q.filter(q => q.r.every(f => shelf.has(f)));
+
+  const ALL_COMPOUNDS = [...new Set([...LEVELS.flatMap(l => l.questions.flatMap(compoundsOf)), ...LAB_ALL])];
   // le coffret range aussi les atomes (et ions) fabriqués, et les réactions réussies
   const atomKey = q => q.mode === 'ion' ? q.el + (q.charge > 0 ? '+' : '−') + Math.abs(q.charge) : q.el + q.A;
   const ATOM_INFO = {};
@@ -162,8 +183,8 @@
   }));
   const ALL_ATOMS = Object.keys(ATOM_INFO);
   const ALL_REACTIONS = LEVELS.flatMap(l => l.questions.filter(q => q.type === 'eq'));
-  const COLLECTABLE = ALL_COMPOUNDS.length + ALL_ATOMS.length + ALL_REACTIONS.length;
-  const collected = () => ALL_COMPOUNDS.filter(f => save.collection[f]).length + ALL_ATOMS.filter(k => save.atoms[k]).length + ALL_REACTIONS.filter(q => save.stars[q.id]).length;
+  const COLLECTABLE = ALL_COMPOUNDS.length + ALL_ATOMS.length + ALL_REACTIONS.length + LAB_Q.length;
+  const collected = () => ALL_COMPOUNDS.filter(f => save.collection[f]).length + ALL_ATOMS.filter(k => save.atoms[k]).length + ALL_REACTIONS.filter(q => save.stars[q.id]).length + LAB_Q.filter(q => save.lab[q.key]).length;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   /* =========================================================
@@ -485,7 +506,7 @@
   function goIsland(ii) { if (reloadIfUpdate()) return; stopBoss(); closeWin(); showScreen('home'); showIsland(ii); }
 
   function updateTotals() {
-    const t = Object.values(save.stars).reduce((a, b) => a + b, 0);
+    const t = [...Object.values(save.stars), ...Object.values(save.lab)].reduce((a, b) => a + b, 0);
     const c = Object.keys(save.crowns).length;
     $('#total-stars').textContent = '★ ' + t + (c ? ` · 👑 ${c}` : '');
     $('#coffret-count').textContent = `${collected()}/${COLLECTABLE}`;
@@ -503,8 +524,8 @@
 
   /* ---------- la carte de l'archipel ---------- */
   const MAP = {
-    wide: { w: 1000, h: 640, R: 84, pos: { air: [170, 450], carbone: [330, 175], metaux: [480, 470], vivant: [620, 160], acides: [790, 440], cristaux: [880, 170] } },
-    tall: { w: 600, h: 1100, R: 96, pos: { air: [160, 960], metaux: [440, 820], carbone: [160, 650], acides: [440, 500], vivant: [160, 340], cristaux: [440, 160] } },
+    wide: { w: 1000, h: 640, R: 84, pos: { air: [170, 450], carbone: [330, 175], metaux: [480, 470], vivant: [620, 160], acides: [790, 440], cristaux: [880, 170], labo: [590, 345] } },
+    tall: { w: 600, h: 1100, R: 96, pos: { air: [160, 960], metaux: [440, 820], carbone: [160, 650], acides: [455, 470], vivant: [160, 340], cristaux: [440, 160], labo: [295, 592] } },
   };
   let currentIsland = null, mapKind = null;
 
@@ -528,6 +549,17 @@
 
   // les décors animés de chaque île (dessinés pour un rayon de 100)
   const DECOR = {
+    // le Labo : un grand ballon rose qui bouillonne sur son brûleur, entouré d'éprouvettes
+    labo: () => `<ellipse cx="0" cy="40" rx="62" ry="14" fill="#f2c6e0"/>
+      <rect x="-30" y="22" width="60" height="8" rx="3" fill="#9aa5b5"/><rect x="-6" y="30" width="12" height="16" rx="3" fill="#7f8fb0"/>
+      <g transform="translate(0 30)"><path d="M0 0 C-8 -3 -8 -15 0 -26 C8 -15 8 -3 0 0Z" fill="#ff9f1c">${loop('opacity', '1;.6;1', .6)}</path><path d="M0 0 C-4 -2 -4 -9 0 -16 C4 -9 4 -2 0 0Z" fill="#fff6c4"/></g>
+      <path d="M-11 -62 L-11 -34 A34 34 0 1 0 11 -34 L11 -62Z" fill="rgba(255,255,255,.55)" stroke="#fff" stroke-width="4"/>
+      <path d="M-30 -14 A33 33 0 0 0 30 -14 A34 34 0 0 1 -30 -14Z" fill="#ff6fb5"/><path d="M-31 -16 A33 33 0 1 0 31 -16Z" fill="#ff6fb5"/>
+      <ellipse cx="-14" cy="-26" rx="6" ry="9" fill="#fff" opacity=".6"/>
+      <ellipse cx="-8" cy="-4" rx="3" ry="4.2" fill="#3a1d4d"/><ellipse cx="8" cy="-4" rx="3" ry="4.2" fill="#3a1d4d"/><path d="M-5 5 Q0 9 5 5" stroke="#3a1d4d" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <rect x="-14" y="-68" width="28" height="7" rx="3" fill="#c77dff"/>
+      ${[-4, 3, -1].map((x, k) => `<circle cx="${x}" cy="-70" r="${5 - k}" fill="#ffd6ec" stroke="#fff">${loop('cy', '-70;-104', 1.6, k * .5)}${loop('opacity', '1;0', 1.6, k * .5)}</circle>`).join('')}
+      ${[['#3fb5ff', -58], ['#a8e05f', -46], ['#ffd23f', 46], ['#c77dff', 58]].map(([c, x], k) => `<g transform="translate(${x} 18)"><rect x="-5" y="-34" width="10" height="34" rx="5" fill="rgba(255,255,255,.7)" stroke="#fff" stroke-width="2"/><rect x="-4" y="-16" width="8" height="15" rx="4" fill="${c}"/>${sparkle(0, -40, k * .4, '#fff')}</g>`).join('')}`,
     air: () => `<ellipse cx="0" cy="18" rx="50" ry="22" fill="#5cc8ff"/><ellipse cx="-12" cy="13" rx="18" ry="5" fill="#d4f5ff">${loop('opacity', '.9;.2;.9', 3)}</ellipse>
       ${tree(-66, 2, .8, 0)}${tree(66, 8, .75, 1)}
       <g><animateTransform attributeName="transform" type="translate" values="-10 0;10 0;-10 0" dur="7s" repeatCount="indefinite"/>
@@ -651,7 +683,8 @@
       s += `<path d="M0 0 q7 -6 14 0 t14 0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".5" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="${x} ${y};${x + 9} ${y};${x} ${y}" dur="${rand(3, 6).toFixed(1)}s" repeatCount="indefinite"/></path>`;
     }
     // la terre : de grandes taches qui se touchent, avec la plage et les hauts-fonds autour
-    const land = [...ISLANDS.map((isl, ii) => [pos[isl.id], R * 1.42, ii * 1.7 + .4]),
+    const LR = R * .74;   // le Labo : une petite île ronde au milieu
+    const land = [...ISLANDS.map((isl, ii) => [pos[isl.id], R * 1.42, ii * 1.7 + .4]), [pos.labo, LR * 1.4, 7.7],
       ...LINKS.map(([a, b], k) => [[(pos[a][0] + pos[b][0]) / 2, (pos[a][1] + pos[b][1]) / 2], R * .95, k * 2.3 + 1])]
       .map(([[x, y], r, seed]) => `<path d="${blobPath(r, seed)}" transform="translate(${f0(x)} ${f0(y)})"/>`).join('');
     s += `<g fill="#c4f0ff" stroke="#c4f0ff" stroke-width="46" stroke-linejoin="round" opacity=".8">${land}</g>
@@ -661,7 +694,7 @@
     s += compass(...X.compass) + whale(...X.whale);
     LINKS.forEach(([a, b], k) => {
       const x = (pos[a][0] + pos[b][0]) / 2, y = (pos[a][1] + pos[b][1]) / 2;
-      const free = (tx, ty) => ISLANDS.every(i => Math.hypot(tx - pos[i.id][0], ty - pos[i.id][1]) > R * 1.2);
+      const free = (tx, ty) => ISLANDS.every(i => Math.hypot(tx - pos[i.id][0], ty - pos[i.id][1]) > R * 1.2) && Math.hypot(tx - pos.labo[0], ty - pos.labo[1]) > LR * 1.5;
       [[x + (k % 2 ? 22 : -22), y + 14, .5, k * .4], [x + (k % 2 ? -4 : 6), y - 10, .42, k * .4 + .5]]
         .forEach(([tx, ty, sc, b]) => { if (free(tx, ty)) s += tree(f0(tx), f0(ty), sc, b); });
     });
@@ -670,6 +703,7 @@
       const [x, y] = pos[isl.id];
       s += `<path d="${blobPath(R * 1.02, ii * 1.7 + .4)}" transform="translate(${x} ${y})" fill="${islandOpen(ii) ? isl.land : '#d5e2ee'}" stroke="#fff" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>`;
     });
+    s += `<path d="${blobPath(LR * 1.02, 7.7)}" transform="translate(${pos.labo[0]} ${pos.labo[1]})" fill="${LAB_ISLAND.land}" stroke="#fff" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>`;
     // les routes
     ISLANDS.forEach((isl, ii) => {
       const fromLv = LEVELS.find(l => l.id === isl.after);
@@ -699,6 +733,20 @@
           <circle r="15" fill="url(#g-pearl)" stroke="#fff" stroke-width="2"/><ellipse cx="-5" cy="-1" rx="2" ry="3" fill="#3a1d4d"/><ellipse cx="5" cy="-1" rx="2" ry="3" fill="#3a1d4d"/><path d="M-4 5 Q0 8 4 5" stroke="#3a1d4d" stroke-width="1.6" fill="none"/></g></g>` : ''}
       </g>`;
     });
+    {
+      const [x, y] = pos.labo, found = LAB_Q.filter(q => save.lab[q.key]).length, can = labPossible().length;
+      const fresh = labPossible().some(q => !save.lab[q.key]);
+      s += `<g class="isl isl-lab" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${LAB_ISLAND.name}">
+        <ellipse class="hit" rx="${LR * 1.1}" ry="${LR * .95}" fill="transparent"/>
+        <g class="isl-body"><g transform="scale(${LR / 100})">${DECOR.labo()}</g></g>
+        <g class="isl-label" transform="translate(0 ${(LR * .78 + 24).toFixed(0)})">
+          <rect x="-62" y="-20" width="124" height="44" rx="22" fill="#fff"/>
+          <text class="il-name" y="-1">🧪 Labo</text>
+          <text class="il-prog" y="17">⚗️ ${found} / ${can}</text>
+        </g>
+        ${fresh ? `<g transform="translate(${(LR * .8).toFixed(0)} ${(-LR * .7).toFixed(0)})"><circle r="11" fill="#ff4f9a" stroke="#fff" stroke-width="2.5">${loop('r', '11;13;11', 1.2)}</circle><text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">!</text></g>` : ''}
+      </g>`;
+    }
     s += `<g><animateMotion dur="60s" repeatCount="indefinite" path="M-60 ${h - 18} C ${w * .3} ${h - 8}, ${w * .6} ${h - 26}, ${w + 60} ${h - 14}"/>
       <g><animateTransform attributeName="transform" type="rotate" values="-6;6;-6" dur="3s" repeatCount="indefinite"/>
       <path d="M-15 0 L15 0 L9 8 L-9 8Z" fill="#8a5a3c"/><path d="M1 -28 L1 0 L18 -4Z" fill="#fff"/><path d="M-2 -24 L-2 -2 L-15 -4Z" fill="#ffd1e8"/></g></g>`;
@@ -708,6 +756,7 @@
     $('#map').innerHTML = `<svg class="map-svg" id="map-svg" viewBox="0 0 ${w} ${h}" style="--ar:${w}/${h};width:min(100%, calc((100dvh - ${phone.matches ? 130 : 170}px) * ${(w / h).toFixed(3)}))">${s}</svg>`;
     $$('#map .isl').forEach(g => {
       const go = () => {
+        if (g.classList.contains('isl-lab')) { Sound.init(); Sound.whoosh(); vt('in', showLab, ...centerXY($('.hit', g))); return; }
         const ii = +g.dataset.i;
         Sound.init();
         if (!islandOpen(ii)) { Sound.nope(); mapTip(ii); g.classList.remove('nudge'); void g.getBoundingClientRect(); g.classList.add('nudge'); return; }
@@ -733,7 +782,7 @@
     $('#island-view').hidden = true;
     $('#map-view').hidden = false;
     renderMap();
-    if (from !== null) { const hit = $(`#map .isl[data-i="${from}"] .hit`); if (hit) setOrigin(...centerXY(hit)); }
+    if (from !== null) { const hit = $(from === 'lab' ? '#map .isl-lab .hit' : `#map .isl[data-i="${from}"] .hit`); if (hit) setOrigin(...centerXY(hit)); }
   }
 
   /* ---------- une île : le chemin des étapes ---------- */
@@ -799,6 +848,148 @@
       if (n && from) setTimeout(() => hop(from, $('.st-disc', n)), 500);
     }, 60);
     updateTotals();
+  }
+
+  /* ---------- le Labo des Perles : on mélange ce qu'on a découvert ---------- */
+  const lab = { sel: [], heat: false };
+  function goLab() { if (reloadIfUpdate()) return; stopBoss(); closeWin(); showScreen('home'); showLab(); }
+  const DUO = { H2: 'L\'hydrogène', O2: 'L\'oxygène', N2: 'L\'azote', Cl2: 'Le chlore', F2: 'Le fluor' };
+  const NOTHING = [
+    'Ces perles s\'ignorent poliment… 😅 Rien ne se passe.',
+    'Rien ! Elles restent chacune dans leur bijou.',
+    'Pas de réaction : elles ne s\'aiment pas assez pour échanger leurs perles 💔',
+    'Hmm… le ballon reste tout calme. Essaie un autre mélange !',
+  ];
+  function labSay(html, mood = '') {
+    const b = $('#lab-say');
+    if (!b) return;
+    b.innerHTML = html;
+    b.className = 'lab-say ' + mood;
+    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  }
+  const ingName = f => (Compounds.info[f] ? Compounds.info[f].name : f);
+
+  function showLab() {
+    currentIsland = 'lab';
+    lab.sel = [];
+    $('#map-view').hidden = true;
+    $('#map-tip').hidden = true;
+    const v = $('#island-view'), shelf = labShelf(), can = labPossible(shelf), found = can.filter(q => save.lab[q.key]);
+    const order = f => (ELEMENTS[f] || PURE_OF[f] ? 0 : 1);
+    const items = [...shelf].sort((a, b) => order(a) - order(b) || a.localeCompare(b));
+    v.hidden = false;
+    v.style.setProperty('--ic', LAB_ISLAND.color);
+    v.style.setProperty('--land', LAB_ISLAND.land);
+    const eqText = q => `${q.r.map((f, i) => (q.sol[i] > 1 ? q.sol[i] + ' ' : '') + formulaHTML(f)).join(' + ')} → ${q.p.map((f, i) => (q.sol[q.r.length + i] > 1 ? q.sol[q.r.length + i] + ' ' : '') + formulaHTML(f)).join(' + ')}`;
+    v.innerHTML = `<div class="isl-head">
+        <button class="btn ghost" id="map-btn" title="La carte" aria-label="La carte">🗺️</button>
+        <div class="isl-title"><span class="isl-emoji">🧪</span><div><h2>${LAB_ISLAND.name}</h2><p>Mélange tes découvertes et regarde si elles réagissent !</p></div></div>
+        <div class="isl-score">⚗️ ${found.length}<small>/${can.length}</small></div>
+      </div>
+      <div class="lab-bench">
+        <div class="lab-pot" id="lab-pot"></div>
+        <div class="lab-actions">
+          <button class="btn lab-heat" id="lab-heat" aria-pressed="false" title="Chauffer">🔥 <span>Chauffer</span></button>
+          <button class="btn primary lab-mix" id="lab-mix" title="Mélanger">✨ Mélanger</button>
+        </div>
+        <div class="lab-say" id="lab-say"></div>
+      </div>
+      <h3 class="lab-h">🧴 Mes ingrédients <small>${items.length}</small></h3>
+      <div class="lab-shelf" id="lab-shelf">${items.length ? items.map(f => `<button class="ing" data-f="${esc(f)}" title="${esc(ingName(f))}">${Compounds.art(f)}<b>${formulaHTML(f)}</b></button>`).join('')
+        : '<p class="lab-empty">Ton étagère est vide ! Découvre des atomes et des molécules dans les îles 🏝️</p>'}</div>
+      <h3 class="lab-h">📖 Mon livre du labo <small>${found.length} / ${can.length} réactions possibles</small></h3>
+      <div class="lab-book" id="lab-book">${[...found, ...can.filter(q => !save.lab[q.key])].map(q => save.lab[q.key]
+        ? `<button class="rx done" data-k="${esc(q.key)}"><span class="rx-name">${q.name}</span><span class="rx-eq">${eqText(q)}</span><span class="rx-stars">${'★'.repeat(save.lab[q.key])}</span></button>`
+        : `<span class="rx locked" title="À découvrir">?</span>`).join('') || '<p class="lab-empty">Pas encore de réaction possible avec tes ingrédients.</p>'}</div>
+      <p class="lab-foot">Chaque nouvel atome ou molécule découvert dans les îles (ou ici !) ajoute des réactions possibles.</p>`;
+    $('#map-btn').addEventListener('click', () => { Sound.init(); Sound.click(); vt('out', goHome); });
+    $$('#lab-shelf .ing').forEach(b => b.addEventListener('click', () => labPick(b.dataset.f)));
+    $('#lab-heat').addEventListener('click', () => {
+      Sound.init(); Sound.click();
+      lab.heat = !lab.heat;
+      $('#lab-heat').setAttribute('aria-pressed', String(lab.heat));
+      drawPot();
+    });
+    $('#lab-mix').addEventListener('click', labMix);
+    $$('#lab-book .rx.done').forEach(b => b.addEventListener('click', () => {
+      Sound.init(); Sound.click();
+      const q = LAB_Q.find(x => x.key === b.dataset.k);
+      vt('in', () => startLab(q), ...centerXY(b));
+    }));
+    $$('#lab-book .rx.locked').forEach(b => b.addEventListener('click', () => { Sound.nope(); labSay('Une réaction à trouver ! Essaie de mélanger tes ingrédients 🔎'); }));
+    lab.heat = false;
+    drawPot();
+    labSay(!items.length ? 'Bienvenue au labo ! Pour l\'instant ton étagère est vide : va découvrir des perles dans les îles.'
+      : found.length < can.length ? `Choisis <b>1 à 3 ingrédients</b>, chauffe si tu veux 🔥, puis <b>✨ Mélanger</b>. Il reste <b>${can.length - found.length}</b> réaction${can.length - found.length > 1 ? 's' : ''} à trouver !`
+      : can.length ? 'Tu as trouvé toutes les réactions possibles pour l\'instant ! 🎉 Découvre de nouvelles perles dans les îles pour en débloquer d\'autres.'
+      : 'Choisis des ingrédients et mélange-les pour voir ce qui se passe !');
+    window.scrollTo(0, 0);
+    updateTotals();
+  }
+  const PURE_OF = Object.fromEntries(Object.entries(PURE).map(([e, f]) => [f, e]));
+
+  function drawPot() {
+    const pot = $('#lab-pot');
+    if (!pot) return;
+    const slot = i => {
+      const f = lab.sel[i];
+      return f ? `<button class="pot-slot full" data-i="${i}" title="Retirer">${Compounds.art(f)}<b>${formulaHTML(f)}</b></button>` : `<span class="pot-slot">?</span>`;
+    };
+    pot.innerHTML = `${slot(0)}<i>+</i>${slot(1)}<i>+</i>${slot(2)}<span class="pot-arrow">${lab.heat ? '🔥' : ''}→</span><span class="pot-slot result">⚗️</span>`;
+    pot.classList.toggle('hot', lab.heat);
+    $$('#lab-pot .pot-slot.full').forEach(b => b.addEventListener('click', () => { Sound.unpop(); lab.sel.splice(+b.dataset.i, 1); drawPot(); }));
+    $$('#lab-shelf .ing').forEach(b => b.classList.toggle('on', lab.sel.includes(b.dataset.f)));
+  }
+
+  function labPick(f) {
+    Sound.init();
+    const at = lab.sel.indexOf(f);
+    if (at >= 0) { Sound.unpop(); lab.sel.splice(at, 1); drawPot(); return; }
+    if (lab.sel.length >= 3) { Sound.nope(); labSay('Le ballon est plein : <b>3 ingrédients</b> maximum. Touche-en un pour le retirer.'); return; }
+    Sound.pop(lab.sel.length + 1);
+    lab.sel.push(f);
+    drawPot();
+    if (PURE_OF[f] && !(save.tuto || {})['lab-duo']) {
+      save.tuto = save.tuto || {};
+      save.tuto['lab-duo'] = 1;
+      persist();
+      labSay(`${DUO[f]} se promène toujours <b>en couple</b> : voilà pourquoi on écrit ${formulaHTML(f)} ! 👫`, 'oh');
+    }
+  }
+
+  function labMix() {
+    Sound.init();
+    if (!lab.sel.length) { Sound.nope(); labSay('Choisis d\'abord des ingrédients sur l\'étagère 👇'); return; }
+    const key = [...lab.sel].sort().join('+');
+    const cands = LAB_Q.filter(q => q.rkey === key);
+    const pick = cands.find(q => lab.heat ? q.heat === 'need' : q.heat === 'cold') || cands.find(q => !q.heat);
+    const pot = $('#lab-pot');
+    if (pick) {
+      Sound.whoosh();
+      FX.burst(...centerXY(pot), { n: 40, speed: 9, colors: ['#ff6fb5', '#ffd23f', '#fff', '#8b5cf6'], shapes: ['star', 'spark'] });
+      const known = !!save.lab[pick.key];
+      labSay(known ? `Tu connais déjà celle-là : <b>${pick.name}</b> ! On la rejoue ?` : 'Ça réagit !! ✨', 'happy');
+      setTimeout(() => vt('in', () => startLab(pick), ...centerXY(pot)), 700);
+      return;
+    }
+    Sound.error();
+    pot.classList.remove('shake'); void pot.offsetWidth; pot.classList.add('shake');
+    if (cands.length && cands.some(q => q.heat === 'need')) { labSay('À froid, il ne se passe rien… 🤔 Et si tu <b>chauffais</b> ? 🔥', 'oh'); return; }
+    if (cands.length) { labSay('Oups, trop chaud ! 🥵 Celle-là se fait <b>sans chauffer</b>.', 'oh'); return; }
+    if (window.LAB.NOPE[key]) { labSay(window.LAB.NOPE[key], 'oh'); return; }
+    // presque : il manque un ingrédient à une vraie réaction
+    if (lab.sel.length >= 2) {
+      const shelf = labShelf();
+      const near = LAB_Q.filter(q => lab.sel.every(f => q.r.includes(f)) && q.r.length > lab.sel.length);
+      if (near.length) {
+        labSay(near.some(q => q.r.every(f => shelf.has(f)))
+          ? 'Il se passe un petit quelque chose… 👀 mais il manque <b>un ingrédient</b> !'
+          : 'Il se passe un petit quelque chose… 👀 mais il manque un ingrédient que tu n\'as <b>pas encore découvert</b>.', 'oh');
+        return;
+      }
+    }
+    if (lab.sel.length === 1) { labSay(`Tout seul, ${formulaHTML(lab.sel[0])} ne fait rien${lab.heat ? ', même chauffé' : ''}… Ajoute un partenaire !`); return; }
+    labSay(NOTHING[(Math.random() * NOTHING.length) | 0]);
   }
 
   // la perle-pion saute de la pierre réussie jusqu'à la suivante
@@ -889,16 +1080,24 @@
   /* =========================================================
      QUESTION
      ========================================================= */
+  // le Labo joue ses réactions comme une étape à une seule question (li = LAB)
+  const LAB = -1;
+  const LAB_ISLAND = { id: 'labo', name: 'Le Labo des Perles', short: 'Labo', emoji: '🧪', color: '#ff6fb5', land: '#ffd6ec' };
+  const LAB_LEVEL = { id: 'labo', kind: 'reac', icon: '🧪', title: 'Le Labo', island: LAB_ISLAND, color: LAB_ISLAND.color, questions: [] };
+  const levelOf = li => li === LAB ? LAB_LEVEL : LEVELS[li];
+  function startLab(q) { LAB_LEVEL.questions = [q]; startQuestion(LAB, 0); }
+  function backToRegion() { if (state.li === LAB) goLab(); else goIsland(islandOf(state.li)); }
+
   function startQuestion(li, qi) {
     stopBoss();
-    const level = LEVELS[li], q = level.questions[qi];
+    const level = levelOf(li), q = level.questions[qi];
     // la calculette reste ouverte si on rejoue le même exercice, mais se range dès qu'on en change
     const counterOpen = !!(state && state.q === q && state.counterOpen), counterUsed = counterOpen;
-    state = { li, qi, level, q, species: [], counterOpen, counterUsed, wrong: 0, wrongSay: 0, hintStep: 0, hintUsed: false, busy: false, expert: !!level.expert, tier: islandOf(li) };
+    state = { li, qi, level, q, species: [], counterOpen, counterUsed, wrong: 0, wrongSay: 0, hintStep: 0, hintUsed: false, busy: false, expert: !!level.expert, tier: li === LAB ? 9 : islandOf(li) };
     const boss = !!level.bossTime && qi === level.questions.length - 1;
     const isBuild = q.type === 'build', isAtom = q.type === 'atom';
 
-    $('#level-label').innerHTML = `<span class="lbl">${level.island.emoji} ${level.title} · </span>${qi + 1} / ${level.questions.length}`;
+    $('#level-label').innerHTML = li === LAB ? `<span class="lbl">🧪 </span>Le Labo des Perles` : `<span class="lbl">${level.island.emoji} ${level.title} · </span>${qi + 1} / ${level.questions.length}`;
     const hardAtom = isAtom && (q.mode === 'build' || q.mode === 'ion') && state.tier >= 3;
     $('#level-name').textContent = isBuild ? `Construis : ${q.name}` : hardAtom ? (q.mode === 'ion' ? 'Fabrique cet ion' : 'Fabrique cet atome') : isAtom && q.mode === 'build' ? `Fabrique : ${q.name}` : q.name;
     $('#boss-bar').hidden = true;
@@ -949,6 +1148,8 @@
       say('À toi ! Lis bien l\'objectif et cherche l\'atome dans le tableau périodique 🔎');
     } else if (isAtom) {
       say(q.clue + (q.mode === 'build' || q.mode === 'ion' ? ' Utilise les boutons <b>+</b> et <b>−</b>, puis <b>✓</b>.' : ' Choisis ta réponse, puis <b>✓</b>.'));
+    } else if (q.lab) {
+      say(`Ça réagit ! ✨ Voici ce qui se forme. <b>Équilibre la réaction</b> pour l'ajouter à ton livre du labo 📖`, 'happy');
     } else if (q.tuto === 1) {
       say('Ta première équation ! 👋 <b>Clique sur un dessin</b> pour voir ses perles, puis utilise <b>+</b> et <b>−</b> pour avoir <b>autant de perles de chaque couleur</b> à gauche et à droite.');
     } else if (q.tuto === 2) {
@@ -2168,21 +2369,23 @@
     if (state.hintUsed) { stars--; notes.push('indice utilisé'); }
     if (state.wrong >= 2) { stars--; notes.push(`${state.wrong} essais ratés`); }
     stars = Math.max(1, stars);
-    const id = qid(state.li, state.qi);
-    const path = islandPath(islandOf(state.li));
-    const nx = path[path.findIndex(([l, k]) => l === state.li && k === state.qi) + 1];
+    const inLab = state.li === LAB, id = q.id;
+    const path = inLab ? [] : islandPath(islandOf(state.li));
+    const nx = inLab ? null : path[path.findIndex(([l, k]) => l === state.li && k === state.qi) + 1];
     const openBefore = ISLANDS.map((_, i) => islandOpen(i)), nxBefore = !!nx && isUnlocked(...nx);
-    const firstSolve = !save.stars[id];
-    hopFrom = id;
+    const firstSolve = inLab ? !save.lab[q.key] : !save.stars[id];
+    const labBefore = labPossible().length;
+    if (!inLab) hopFrom = id;
     const news = compoundsOf(q).filter(f => !save.collection[f]);
     news.forEach(f => save.collection[f] = 1);
     const newAtoms = isAtom && !save.atoms[atomKey(q)] ? [atomKey(q)] : [];
     newAtoms.forEach(k => save.atoms[k] = 1);
-    save.stars[id] = Math.max(save.stars[id] || 0, stars);
+    if (inLab) save.lab[q.key] = Math.max(save.lab[q.key] || 0, stars);
+    else save.stars[id] = Math.max(save.stars[id] || 0, stars);
     if (crown) save.crowns[id] = 1;
     rememberOpen();
     updateTotals();
-    const unlocks = { nx, stage: !!nx && nx[0] !== state.li && !nxBefore && isUnlocked(...nx), islands: ISLANDS.filter((_, i) => !openBefore[i] && islandOpen(i)) };
+    const unlocks = { nx, stage: !!nx && nx[0] !== state.li && !nxBefore && isUnlocked(...nx), islands: ISLANDS.filter((_, i) => !openBefore[i] && islandOpen(i)), lab: labPossible().length - labBefore };
 
     await sleep(1300);
     if (state !== mine) return;
@@ -2190,7 +2393,7 @@
     const items = [
       ...newAtoms.map(k => { const p = atomParts(k); return { art: atomSVG(p.p, p.n, p.e, { slots: false }), name: atomLabel(k), kind: ATOM_INFO[k].charge ? '⚡ Ion' : '⚛️ Atome' }; }),
       ...news.map(f => ({ art: Compounds.art(f), name: Compounds.info[f].name, kind: '💎 Molécule' })),
-      ...(q.type === 'eq' && firstSolve ? [{ art: Scenes.render(q.scene), name: q.name, kind: '⚗️ Réaction', wide: true }] : []),
+      ...(q.type === 'eq' && firstSolve ? [{ art: Scenes.render(q.scene), name: q.name, kind: inLab ? '🧪 Réaction du labo' : '⚗️ Réaction', wide: true }] : []),
     ];
     if (items.length) { await discover(items); if (state !== mine) return; }
     if (unlocks.islands.length) { await regionReveal(unlocks.islands); if (state !== mine) return; }
@@ -2220,8 +2423,11 @@
     if (news.length) note += `<br>💎 Dans ton coffret : <b>${news.join(', ')}</b>`;
     if (unlocks.stage) note += `<br><b>🔓 Étape suivante : ${LEVELS[unlocks.nx[0]].title} !</b>`;
     if (unlocks.islands.length) note += `<br><b>☀️ Les nuages s'en vont : ${unlocks.islands.map(i => i.emoji + ' ' + i.short).join(', ')} !</b>`;
+    if (unlocks.lab > 0) note += `<br><b>🧪 ${unlocks.lab} nouvelle${unlocks.lab > 1 ? 's' : ''} réaction${unlocks.lab > 1 ? 's' : ''} à tenter au labo !</b>`;
     $('#win-note').innerHTML = note;
     $('#win-fact').textContent = ' ' + q.fact;
+    $('#levels-btn').textContent = state.li === LAB ? '🧪' : '🏝️';
+    $('#levels-btn').title = state.li === LAB ? 'Retour au labo' : 'Retour à la région';
 
     const sceneHost = $('#win-scene');
     const draw = () => sceneHost.innerHTML = isAtom ? `<div class="atom-win"><div class="scene art-scene atom-scene">${atomSVG(t.p, t.n, t.e, { slots: q.mode === 'hands' })}</div>${atomScene(q)}</div>` : isBuild ? `<div class="scene art-scene">${Compounds.art(q.formula)}</div>` : Scenes.render(q.scene);
@@ -2287,6 +2493,9 @@
     section('⚗️ Réactions', ALL_REACTIONS.map(q => q.id), id => !!save.stars[id],
       id => { const q = ALL_REACTIONS.find(x => x.id === id); return `${Scenes.render(q.scene)}<span>${q.name}</span>`; },
       id => { const q = ALL_REACTIONS.find(x => x.id === id); fiche(Scenes.render(q.scene), '', `<b>${q.name}</b><p class="fiche-eq">${eqText(q)}</p><p>💡 ${q.fact}</p>`); }, 'reactions');
+    section('🧪 Réactions du labo', LAB_Q.map(q => q.key), k => !!save.lab[k],
+      k => { const q = LAB_Q.find(x => x.key === k); return `${Scenes.render(q.scene)}<span>${q.name}</span>`; },
+      k => { const q = LAB_Q.find(x => x.key === k); fiche(Scenes.render(q.scene), '', `<b>${q.name}</b><p class="fiche-eq">${eqText(q)}${q.heat === 'need' ? ' 🔥' : ''}</p><p>💡 ${q.fact}</p>`); }, 'reactions');
     $('#coffret-title').textContent = `💎 Mon coffret · ${collected()} / ${COLLECTABLE}`;
     $('#coffret-modal').hidden = false;
   }
@@ -2387,7 +2596,7 @@
       Sound.init();
       if (revealAll()) { Sound.pop(3); Sound.whoosh(); }
     });
-    $('#reset-btn').addEventListener('click', () => { if (!state.busy) { Sound.init(); Sound.unpop(); startQuestion(state.li, state.qi); } });
+    $('#reset-btn').addEventListener('click', () => { if (!state.busy) { Sound.init(); Sound.unpop(); state.li === LAB ? startLab(state.q) : startQuestion(state.li, state.qi); } });
     $('#count-btn').addEventListener('click', () => {
       Sound.init(); Sound.click();
       state.counterOpen = !state.counterOpen;
@@ -2397,10 +2606,10 @@
       update(true);
       fitScreen();
     });
-    $('#back-btn').addEventListener('click', () => { Sound.init(); Sound.click(); vt('out', () => goIsland(islandOf(state.li))); });
+    $('#back-btn').addEventListener('click', () => { Sound.init(); Sound.click(); vt('out', backToRegion); });
     $('#logo-btn').addEventListener('click', () => vt('out', goHome));
-    $('#replay-btn').addEventListener('click', () => { closeWin(); startQuestion(state.li, state.qi); });
-    $('#levels-btn').addEventListener('click', () => vt('out', () => goIsland(islandOf(state.li))));
+    $('#replay-btn').addEventListener('click', () => { closeWin(); if (state.li === LAB) startLab(state.q); else startQuestion(state.li, state.qi); });
+    $('#levels-btn').addEventListener('click', () => vt('out', backToRegion));
     $('#next-btn').addEventListener('click', () => {
       if (!state.next) return;
       const nx = state.next;
@@ -2478,7 +2687,7 @@
       if (!rappel.hidden) rappel.hidden = true;
       else if (!resetModal.hidden) resetModal.hidden = true;
       else if (!coffret.hidden) coffret.hidden = true;
-      else if (!$('#win-modal').hidden) goIsland(islandOf(state.li));
+      else if (!$('#win-modal').hidden) backToRegion();
     });
   }
 
@@ -2567,6 +2776,18 @@
 
   // auto-vérification des questions (console)
   function selfTest() {
+    // le Labo : formules connues, dessins, équilibre
+    const lk = new Set();
+    LAB_Q.forEach(q => {
+      const bad = msg => console.error(`Labo ${q.key} : ${msg}`);
+      if (lk.has(q.key + q.heat)) bad('en double');
+      lk.add(q.key + q.heat);
+      if (!q.name || !q.fact || !q.scene || !Scenes.types.includes(q.scene.type)) bad('nom, fait ou scène manquant');
+      [...q.r, ...q.p].forEach(f => { if (!Compounds.has(f) || !Compounds.info[f]) bad('pas de dessin ou de fiche pour ' + f); parseSpecies(f).atoms.forEach(e => { if (!ELEMENTS[e]) bad('élément inconnu ' + e); }); });
+      const cnt = { L: {}, R: {} };
+      [...q.r.map(f => [f, 'L']), ...q.p.map(f => [f, 'R'])].forEach(([f, sd], k) => parseSpecies(f).atoms.forEach(e => cnt[sd][e] = (cnt[sd][e] || 0) + q.sol[k]));
+      if (Object.keys({ ...cnt.L, ...cnt.R }).some(e => cnt.L[e] !== cnt.R[e])) bad('mal équilibrée');
+    });
     const ids = LEVELS.flatMap(l => l.questions.map(q => q.id));
     ids.forEach((id, i) => { if (!id || ids.indexOf(id) !== i) console.error(`Identifiant de question manquant ou en double : ${id}`); });
     LEVELS.forEach((level, li) => level.questions.forEach((q, qi) => {

@@ -101,6 +101,28 @@
     Ag2S: () => shadow + `<circle cx="50" cy="60" r="25" fill="none" stroke="#5a5566" stroke-width="10"/><circle cx="50" cy="60" r="25" fill="none" stroke="#8a8596" stroke-width="2"/><path d="M38 30 L62 30 L68 38 L50 52 L32 38Z" fill="#bfe9ff" stroke="#fff"/><g class="i-sway">${txt(80, 28, '🧽', 16)}</g>`,
     SO2: () => shadow + `<path d="M20 90 L38 52 L50 62 L62 46 L80 90Z" fill="#8a7d70"/><path d="M45 58 L50 50 L55 58Z" fill="#ffb347"/>${bubbles({ n: 7, x0: 42, x1: 58, y: 48, h: 40, r: [4, 8], fill: '#f4f0b8' })}${txt(74, 26, 'SO₂', 12, '#8a7d70')}`,
     'Zn^2+': () => shadow + `<rect x="28" y="30" width="44" height="60" rx="11" fill="#fff" stroke="#c9d3df" stroke-width="2"/><rect x="32" y="16" width="36" height="16" rx="5" fill="#ff9f1c"/>${txt(50, 56, 'crème', 11, '#c45f00')}${txt(50, 70, 'au zinc', 11, '#c45f00')}`,
+    /* ---------- les produits du Labo ---------- */
+    NO: () => `<rect width="100" height="100" rx="12" fill="#2a2156"/><path class="i-twinkle" d="M58 6 L36 48 L52 48 L40 92 L70 40 L54 40 L66 6Z" fill="#fff6c4" stroke="#ffd23f" stroke-width="2"/>${txt(22, 86, 'NO', 13, '#bfe3ff')}`,
+    F2: () => shadow + `<circle cx="50" cy="52" r="30" fill="rgba(200,255,220,.45)" stroke="#8af0c8" stroke-width="2"/>${bubbles({ n: 8, x0: 30, x1: 70, y: 76, h: 46, r: [3, 6], fill: '#b6f7da' })}${txt(50, 58, 'F₂', 16, '#0c4a36')}<g class="i-sway">${txt(82, 22, '⚠️', 14)}</g>`,
+    NH4Cl: () => shadow + `<path d="M28 86 L32 40 L68 40 L72 86Z" fill="rgba(220,240,255,.5)" stroke="#fff" stroke-width="2"/>${Scenes.kit.puffs({ n: 4, x0: 36, x1: 64, y: 40, h: 30, r: [8, 12], fill: 'rgba(255,255,255,.9)' })}${txt(50, 74, 'fumée', 10, '#6b6390')}`,
+    CuO: () => powder('#2b2b2b', '#55555f'),
+    ZnO: () => shadow + `<rect x="30" y="30" width="40" height="60" rx="10" fill="#fff" stroke="#c9d3df" stroke-width="2"/><rect x="34" y="18" width="32" height="14" rx="5" fill="#3fb5ff"/>${txt(50, 58, '☀️', 16)}${txt(50, 78, 'SPF 50', 9, '#3fb5ff')}`,
+    Na2O: () => powder('#ece6f2', '#c7bcd6'),
+    CaO: () => powder('#ffffff', '#d9d0bd', `<g class="i-pulse">${txt(76, 30, '🔥', 12)}</g>`),
+    'Ca(OH)2': () => shadow + `<path d="M22 90 L22 44 L78 44 L78 90Z" fill="#f4f4f6" stroke="#c9c9d2" stroke-width="2"/><path d="M22 44 Q50 34 78 44" fill="#fff" stroke="#c9c9d2" stroke-width="2"/><path d="M60 40 L84 14" stroke="#8a5a3c" stroke-width="5" stroke-linecap="round"/><path d="M50 40 L60 40 L58 46 L50 46Z" fill="#aab4c4"/>${txt(50, 72, 'chaux', 11, '#8a8596')}`,
+    'Mg(OH)2': () => bottle('rgba(250,250,252,.95)', '#3fb5ff', 'Magnésie', '#3f7bff'),
+    NaOH: () => bottle('rgba(235,245,255,.9)', '#ff9f1c', '⚠️ Soude', '#c45f00'),
+    Si: () => shadow + `<g class="i-bob"><rect x="24" y="30" width="52" height="52" rx="6" fill="#4a5a7a"/><rect x="32" y="38" width="36" height="36" rx="3" fill="#6a7fa8"/>${[0, 1, 2, 3].map(k => `<rect x="${30 + k * 12}" y="22" width="4" height="8" fill="#cdb68c"/><rect x="${30 + k * 12}" y="82" width="4" height="8" fill="#cdb68c"/>`).join('')}${txt(50, 61, 'Si', 13)}</g>`,
+    P: () => shadow + `<g class="i-sway"><rect x="47" y="34" width="6" height="56" rx="2" fill="#e8c39a"/><ellipse cx="50" cy="30" rx="8" ry="11" fill="#e0245e"/></g><g class="i-twinkle">${flame(50, 22, .5, '#ff9f1c', '#fff6c4')}</g>`,
+    P2O5: () => powder('#ffffff', '#d6e8c0', sparkles(3, 30, 70, 30, 70)),
+    FeCl3: () => bottle('rgba(255,200,70,.92)', '#b5541c', 'FeCl₃', '#b5541c'),
+    FeCl2: () => bottle('rgba(190,235,180,.9)', '#6a9a5a', 'FeCl₂', '#3f7a3a'),
+    CuCl2: () => bottle('rgba(70,180,200,.9)', '#2f6fe0', 'CuCl₂', '#1f5fa0'),
+    ZnCl2: () => bottle('rgba(235,245,255,.9)', '#5fd0d6', 'Soudure', '#2a8a90'),
+    FeS: () => shadow + `<g class="i-bob"><path d="M20 80 L30 50 L56 42 L72 56 L66 84Z" fill="#3b3b4f"/><path d="M30 50 L56 42 L52 56Z" fill="#5a5a6e"/><path d="M56 42 L72 56 L60 60Z" fill="#4a4a5c"/></g>${txt(78, 30, '🧲✖', 12, '#8e3b1f')}`,
+    ZnS: () => shadow + `<circle class="i-pulse" cx="50" cy="56" r="30" fill="rgba(170,255,150,.35)"/><circle cx="50" cy="56" r="22" fill="#fff" stroke="#c9d3df" stroke-width="3"/><path d="M50 56 L50 40 M50 56 L62 62" stroke="#3a2556" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="56" r="2.5" fill="#3a2556"/>${[0, 1, 2, 3].map(k => `<circle cx="${50 + 17 * Math.cos(k * Math.PI / 2)}" cy="${56 + 17 * Math.sin(k * Math.PI / 2)}" r="2.5" fill="#7dff6a"/>`).join('')}`,
+    Na2CO3: () => crystals('#ffffff', '#b8c8d8'),
+    SiF4: () => shadow + `<path d="M20 86 L20 30 L80 30 L80 86Z" fill="rgba(200,230,255,.45)" stroke="#9fb4cc" stroke-width="2"/><path d="M34 44 L42 56 L50 44 L58 56 L66 44 M40 70 Q50 62 60 70" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>${sparkles(5, 24, 76, 34, 80)}`,
   };
 
   const I = (name, where) => ({ name, where });
@@ -167,6 +189,27 @@
     CaF2: I('Fluorine', 'Une pierre aux couleurs vives, souvent violette.'),
     Ag2S: I('Sulfure d\'argent', 'La couche noire sur les vieux bijoux en argent.'),
     SO2: I('Dioxyde de soufre', 'Il sort des volcans ; dans l\'air, il peut former des pluies acides.'),
+    NO: I('Monoxyde d\'azote', 'Il naît dans les éclairs et les moteurs chauds.'),
+    F2: I('Difluor', 'Un gaz jaune pâle, le plus réactif de tous !'),
+    NH4Cl: I('Chlorure d\'ammonium', 'Dans les bonbons salés nordiques (salmiak) et les piles.'),
+    CuO: I('Oxyde de cuivre', 'La poudre noire qui recouvre le cuivre chauffé.'),
+    ZnO: I('Oxyde de zinc', 'La crème solaire blanche et les pommades.'),
+    Na2O: I('Oxyde de sodium', 'Un ingrédient du verre.'),
+    CaO: I('Chaux vive', 'Elle chauffe très fort quand on y verse de l\'eau.'),
+    'Ca(OH)2': I('Chaux éteinte', 'Le mortier des maçons et l\'eau de chaux.'),
+    'Mg(OH)2': I('Hydroxyde de magnésium', 'Le « lait de magnésie » contre les maux de ventre.'),
+    NaOH: I('Soude', 'Dans les déboucheurs et pour fabriquer le savon (très corrosive !).'),
+    Si: I('Silicium', 'Le cœur des puces électroniques et des panneaux solaires.'),
+    P: I('Phosphore', 'Sur le grattoir des boîtes d\'allumettes.'),
+    P2O5: I('Oxyde de phosphore', 'Une poudre blanche qui avale l\'eau de l\'air.'),
+    FeCl3: I('Chlorure de fer', 'Il sert à graver les circuits électroniques et à nettoyer l\'eau.'),
+    FeCl2: I('Chlorure de fer II', 'Un liquide vert pâle.'),
+    CuCl2: I('Chlorure de cuivre', 'Il colore les flammes en bleu-vert dans les feux d\'artifice.'),
+    ZnCl2: I('Chlorure de zinc', 'Il aide à souder les métaux.'),
+    FeS: I('Sulfure de fer', 'Une pierre noire que l\'aimant n\'attire plus.'),
+    ZnS: I('Sulfure de zinc', 'Il brille dans le noir sur les aiguilles des vieux réveils.'),
+    Na2CO3: I('Carbonate de sodium', 'Les « cristaux de soude » pour le ménage et le verre.'),
+    SiF4: I('Tétrafluorure de silicium', 'Le gaz qui s\'échappe quand on grave le verre.'),
     'Zn^2+': I('Ion zinc', 'Dans des crèmes pour la peau.'),
   };
 
@@ -182,13 +225,17 @@
     SiH4: 'tétra|hydrure| de |silicium', HF: 'fluorure| d’|hydrogène', H2S: 'sulfure| de |di|hydrogène',
     SiO2: 'di|oxyde| de |silicium', SO2: 'di|oxyde| de |soufre', FeS2: 'di|sulfure| de |fer',
     NaF: 'fluorure| de |sodium', CaF2: 'di|fluorure| de |calcium', Ag2S: 'sulfure| de |di|argent',
+    NO: 'mon|oxyde| d’|azote', CuO: 'oxyde| de |cuivre', ZnO: 'oxyde| de |zinc',
+    Na2O: 'oxyde| de |di|sodium', CaO: 'oxyde| de |calcium', FeCl3: 'tri|chlorure| de |fer', FeCl2: 'di|chlorure| de |fer',
+    CuCl2: 'di|chlorure| de |cuivre', ZnCl2: 'di|chlorure| de |zinc', FeS: 'sulfure| de |fer', ZnS: 'sulfure| de |zinc',
+    P2O5: 'penta|oxyde| de |di|phosphore', SiF4: 'tétra|fluorure| de |silicium', F2: 'di|fluor',
     Al2O3: 'tri|oxyde| de |di|aluminium', Fe2O3: 'tri|oxyde| de |di|fer', PbI2: 'di|iodure| de |plomb',
   };
-  const PREFIX = { di: 2, tri: 3, 'tétra': 4, hexa: 6, octa: 8 };
+  const PREFIX = { mon: 1, penta: 5, di: 2, tri: 3, 'tétra': 4, hexa: 6, octa: 8 };
   const ROOT = {
     'hydrogène': 'H', hydrure: 'H', 'oxygène': 'O', oxyde: 'O', azote: 'N', carbone: 'C', chlore: 'Cl', chlorure: 'Cl', iodure: 'I',
     sodium: 'Na', 'magnésium': 'Mg', calcium: 'Ca', aluminium: 'Al', fer: 'Fe', plomb: 'Pb',
-    silicium: 'Si', fluorure: 'F', soufre: 'S', sulfure: 'S', argent: 'Ag',
+    silicium: 'Si', fluorure: 'F', fluor: 'F', cuivre: 'Cu', zinc: 'Zn', phosphore: 'P', soufre: 'S', sulfure: 'S', argent: 'Ag',
   };
   // open = true : les morceaux sont déjà décodés ; sinon on les touche
   function code(f, open = false) {

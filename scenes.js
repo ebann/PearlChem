@@ -425,6 +425,38 @@
       return { bg: 'linear-gradient(#2d1b4e, #6a4a7e)', svg: s };
     },
 
+    // Le Labo : un bécher générique (chauffé ou non) où l'on voit ce qui se passe
+    lab({ c1 = 'rgba(200,235,255,.6)', c2 = null, heat = false, flame: fc = '#ff9f1c', fx = null, gas = '', smoke = null, solid = null, c2s = null, metal = null, coat = null, bubbles: bub = false, tag = '', bg = 'linear-gradient(#f3eaff, #e6f3ff)' }) {
+      const y = heat ? 124 : 145, h = heat ? 92 : 105;
+      const b = beaker({ x: 110, y, w: 100, h, c1, c2, t: 4, start: .6 });
+      let s = '';
+      if (heat) {
+        s += `<rect x="146" y="${y + 18}" width="28" height="18" rx="4" fill="#8fa6c2"/><rect x="100" y="${y + 2}" width="120" height="5" rx="2" fill="#9aa5b5"/>`;
+        s += flame(152, y + 18, .7, fc, '#fff6c4') + flame(168, y + 18, .7, fc, '#fff6c4', .2);
+      }
+      s += b.liquid;
+      if (solid) {
+        s += `<path d="M126 ${y - 4} Q160 ${y - 22} 194 ${y - 4}Z" fill="${solid}" stroke="rgba(0,0,0,.12)"/>`;
+        if (c2s) s += `<path class="o-fade" style="--d:1.2s;--t:3s" d="M126 ${y - 4} Q160 ${y - 22} 194 ${y - 4}Z" fill="${c2s}"/>`;
+      }
+      if (metal) {
+        s += `<rect class="o-slide" style="--fy:-110px;--d:.1s" x="148" y="${y - h + 14}" width="24" height="${h - 22}" rx="3" fill="${metal}" stroke="rgba(0,0,0,.15)"/>`;
+        if (coat) s += `<rect class="o-fade" style="--d:1s;--t:3s" x="147" y="${y - h + 14}" width="26" height="${h - 22}" rx="3" fill="${coat}"/>`;
+      }
+      if (bub || gas) s += bubbles({ n: 14, x0: 124, x1: 196, y: y - 8, h: h * .55, start: .8, dur: [1, 1.8] });
+      if (fx === 'spark') s += sparkles(12, 110, 210, y - h, y - 10, .5, '#fff6c4') + `<g class="o-pop" style="--d:.6s">${label(70, 60, 'Fssst !', 14, '#8b5cf6')}</g>`;
+      if (fx === 'fire') s += flame(160, y - h * .55, 1.1, '#ff9f1c', '#fff6c4', .3);
+      if (fx === 'glow') s += `<circle class="i-pulse" cx="160" cy="${y - 14}" r="30" fill="rgba(255,120,40,.35)"/>`;
+      if (fx === 'drop') s += pipette(160, y - h - 4, '#ff6fb5') + falling({ n: 2, x0: 160, x1: 160, y: y - h + 2, h: 30, dur: [.9, 1.1], shape: drop('#ffd1dc') });
+      if (smoke) s += puffs({ n: 6, x0: 130, x1: 190, y: y - h + 10, h: 40, r: [10, 15], fill: smoke === '#ffffff' ? 'rgba(255,255,255,.85)' : smoke + 'aa', start: .9 });
+      if (gas) s += puffs({ n: 3, x0: 140, x1: 180, y: y - h + 4, h: 32, r: [10, 12], fill: 'rgba(255,255,255,.8)', labels: [gas], start: 1.2 });
+      s += b.glass;
+      s += label(60, 86, '🧪', 30);
+      if (tag) s += `<g class="o-pop" style="--d:2.6s"><rect x="${f1(262 - tag.length * 4.2 - 10)}" y="62" width="${f1(tag.length * 8.4 + 20)}" height="30" rx="15" fill="#fff" stroke="#ff6fb5" stroke-width="2"/>${label(262, 82, tag, 14, '#8b5cf6')}</g>`;
+      s += `<g class="o-pop" style="--d:3s">${sparkles(5, 230, 300, 30, 120, 3)}</g>`;
+      return { bg, svg: s };
+    },
+
     tooth() {
       let s = '';
       s += `<g class="i-sway" style="--d:.3s"><path d="M40 120 L90 70" stroke="#fff" stroke-width="10" stroke-linecap="round"/>

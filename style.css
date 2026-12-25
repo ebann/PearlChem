@@ -1580,3 +1580,66 @@ html[data-vt="next"]::view-transition-new(root) { animation-name: vtNextNew; ani
 .tuto-ans:disabled { opacity: .35; }
 .tuto-bubble small { color: var(--ink2); }
 @media (max-width: 600px) { .tuto-bubble { bottom: 92px; } .tuto-bubble.top { top: 60px; } }
+
+/* =========================================================
+   Le Labo des Perles
+   ========================================================= */
+.lab-bench {
+  background: linear-gradient(160deg, #fff, #ffeaf6); border-radius: 24px; padding: 14px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 14px;
+}
+.lab-pot { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; padding: 10px; border-radius: 20px; background: #f6efff; transition: background .3s; }
+.lab-pot.hot { background: linear-gradient(#fff3e0, #ffd9b0); }
+.lab-pot i { font-style: normal; font-weight: 700; color: var(--ink2); font-size: 20px; }
+.pot-slot {
+  width: 76px; height: 86px; border-radius: 16px; border: 3px dashed #d4c5ec; background: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 26px; color: #c9bce0; padding: 2px;
+}
+.pot-slot.full { border: 3px solid #ff6fb5; cursor: pointer; color: var(--ink); font-size: 14px; animation: potIn .3s cubic-bezier(.3, 1.8, .5, 1); }
+.pot-slot.full .art { width: 54px; height: 54px; }
+.pot-slot.result { border-style: solid; border-color: #ffd23f; background: #fffbe6; }
+.pot-arrow { font-size: 22px; font-weight: 700; color: var(--violet); white-space: nowrap; }
+@keyframes potIn { from { transform: scale(.4); } }
+.lab-actions { display: flex; gap: 12px; }
+.lab-heat { font-size: 17px; padding: 10px 16px; }
+.lab-heat[aria-pressed="true"] { background: linear-gradient(#ffb15c, #ff7a3d); color: #fff; box-shadow: 0 4px 0 #c4501c; }
+.lab-mix { font-size: 18px; padding: 10px 22px; }
+.lab-say {
+  max-width: 520px; text-align: center; background: #fff; border-radius: 16px; padding: 8px 14px; font-size: 15px; line-height: 1.35;
+  box-shadow: 0 2px 8px rgba(80, 40, 120, .12); min-height: 2.6em;
+}
+.lab-say.happy { background: #eafff2; }
+.lab-say.oh { background: #fff6e0; }
+.lab-say.pop { animation: tipIn2 .3s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes tipIn2 { from { opacity: 0; transform: translateY(8px); } }
+.lab-h { margin: 18px 4px 8px; font-size: 18px; }
+.lab-h small { font-weight: 400; color: var(--ink2); font-size: 13px; margin-left: 6px; }
+.lab-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.ing {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 16px; border: 3px solid transparent;
+  background: #fff; box-shadow: var(--shadow); font-size: 13px; color: var(--ink); transition: transform .15s;
+}
+.ing .art { width: 52px; height: 52px; }
+.ing:hover { transform: translateY(-3px); }
+.ing.on { border-color: #ff6fb5; background: #fff0f8; }
+.lab-book { display: flex; flex-wrap: wrap; gap: 8px; }
+.rx { border-radius: 14px; box-shadow: var(--shadow); }
+.rx.done { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px; background: #fff; border: 0; text-align: left; color: var(--ink); flex: 1 1 260px; }
+.rx-name { font-weight: 600; }
+.rx-eq { font-size: 13px; color: var(--ink2); }
+.rx-stars { color: #f0b400; font-size: 13px; }
+.rx.locked { width: 46px; height: 46px; display: grid; place-items: center; background: #ece6f6; color: #a99cc4; font-weight: 700; font-size: 20px; cursor: pointer; }
+.lab-empty, .lab-foot { color: var(--ink2); font-size: 14px; text-align: center; width: 100%; }
+.lab-foot { margin-top: 16px; }
+@media (max-width: 600px) {
+  .lab-bench { padding: 10px 6px; }
+  .lab-pot { gap: 3px; padding: 6px; }
+  .lab-pot i { font-size: 15px; }
+  .pot-slot { width: 58px; height: 70px; border-radius: 12px; }
+  .pot-slot.full .art { width: 40px; height: 40px; }
+  .pot-slot.full { font-size: 12px; }
+  .pot-arrow { font-size: 17px; }
+  .lab-say { font-size: 14px; }
+  .lab-shelf { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 6px; }
+  .ing .art { width: 42px; height: 42px; }
+}
