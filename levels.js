@@ -204,7 +204,7 @@
       'Le silicium a 4 mains, comme le carbone : SiH₄ ressemble à CH₄. Mais lui s\'enflamme tout seul au contact de l\'air !'),
     build('g7', 'HF', 'Fluorure d\'hydrogène', 'Un acide si fort qu\'il grave le verre.',
       [['H', -.6, 0], ['F', .6, 0]], [[0, 1, 1]],
-      'Le fluor n\'a qu\'une main, comme le chlore : HF ressemble à HCl. Les artisans verriers l\'utilisent pour graver des dessins sur le verre.'),
+      'Le fluor n\'a qu\'une main, comme le chlore : HF ressemble à HCl. Pour écrire la formule, on lit le nom à l\'envers : fluorure d\'hydrogène → H puis F. Les artisans verriers l\'utilisent pour graver des dessins sur le verre.'),
     build('g8', 'H2S', 'Sulfure d\'hydrogène', 'Le gaz qui sent l\'œuf pourri.',
       [['S', 0, 0], ['H', -1, .65], ['H', 1, .65]], [[0, 1, 1], [0, 2, 1]],
       'Le soufre a 2 mains, comme l\'oxygène : H₂S a la même forme pliée que H₂O. Mais quelle odeur… d\'œuf pourri !'),

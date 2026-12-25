@@ -1877,7 +1877,17 @@
   function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
 
   function checkBuild() {
-    const wrong = state.slots.map((s, i) => [s, i]).filter(([s]) => s.placed && s.placed !== s.el);
+    // Deux perles qui ont le même nombre de mains sont interchangeables (HF = FH en perles) :
+    // on accepte la perle si elle a les mains du cercle et qu'elle fait partie de la molécule.
+    const need = {};
+    state.slots.forEach(s => need[s.el] = (need[s.el] || 0) + 1);
+    const ok = state.slots.map(s => s.placed === s.el);
+    ok.forEach((v, i) => { if (v) need[state.slots[i].el]--; });
+    state.slots.forEach((s, i) => {
+      if (ok[i] || !s.placed || valence[s.placed] !== valence[s.el] || !(need[s.placed] > 0)) return;
+      need[s.placed]--; ok[i] = true;
+    });
+    const wrong = state.slots.map((s, i) => [s, i]).filter(([s], i) => s.placed && !ok[i]);
     const empty = state.slots.filter(s => !s.placed).length;
     if (!wrong.length && !empty) { win(); return; }
     state.wrong++;
