@@ -1643,3 +1643,10 @@ html[data-vt="next"]::view-transition-new(root) { animation-name: vtNextNew; ani
   .lab-shelf { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 6px; }
   .ing .art { width: 42px; height: 42px; }
 }
+
+.ing.spent { opacity: .38; filter: grayscale(.85); }
+.ing.spent:hover { transform: none; }
+.lab-tried { font-size: 14px; font-weight: 600; color: var(--ink2); }
+.lab-tried:empty { display: none; }
+.lab-tried.ok { color: #1f9d55; }
+.lab-tried.no { color: #c0392b; }

@@ -101,7 +101,7 @@
      ========================================================= */
   const LEVELS = window.LEVELS, ISLANDS = window.ISLANDS;
   const SAVE_KEY = 'pearlchem.v2';
-  const blank = () => ({ stars: {}, crowns: {}, collection: {}, atoms: {}, open: {}, lab: {}, muted: false, name: '', v: 0, tuto: {} });
+  const blank = () => ({ stars: {}, crowns: {}, collection: {}, atoms: {}, open: {}, lab: {}, tried: {}, muted: false, name: '', v: 0, tuto: {} });
   const save = (() => {
     try { return Object.assign(blank(), JSON.parse(localStorage.getItem(SAVE_KEY))); }
     catch (e) { return blank(); }
@@ -892,9 +892,10 @@
           <button class="btn lab-heat" id="lab-heat" aria-pressed="false" title="Chauffer">🔥 <span>Chauffer</span></button>
           <button class="btn primary lab-mix" id="lab-mix" title="Mélanger">✨ Mélanger</button>
         </div>
+        <div class="lab-tried" id="lab-tried"></div>
         <div class="lab-say" id="lab-say"></div>
       </div>
-      <h3 class="lab-h">🧴 Mes ingrédients <small>${items.length}</small></h3>
+      <h3 class="lab-h">🧴 Mes ingrédients <small>${items.length} · grisé = plus rien de nouveau à trouver avec ta sélection</small></h3>
       <div class="lab-shelf" id="lab-shelf">${items.length ? items.map(f => `<button class="ing" data-f="${esc(f)}" title="${esc(ingName(f))}">${Compounds.art(f)}<b>${formulaHTML(f)}</b></button>`).join('')
         : '<p class="lab-empty">Ton étagère est vide ! Découvre des atomes et des molécules dans les îles 🏝️</p>'}</div>
       <h3 class="lab-h">📖 Mon livre du labo <small>${found.length} / ${can.length} réactions possibles</small></h3>
@@ -938,9 +939,30 @@
     pot.innerHTML = `${slot(0)}<i>+</i>${slot(1)}<i>+</i>${slot(2)}<span class="pot-arrow">${lab.heat ? '🔥' : ''}→</span><span class="pot-slot result">⚗️</span>`;
     pot.classList.toggle('hot', lab.heat);
     $$('#lab-pot .pot-slot.full').forEach(b => b.addEventListener('click', () => { Sound.unpop(); lab.sel.splice(+b.dataset.i, 1); drawPot(); }));
-    $$('#lab-shelf .ing').forEach(b => b.classList.toggle('on', lab.sel.includes(b.dataset.f)));
+    // ce qui reste à trouver avec mes ingrédients
+    const shelf = labShelf(), left = labPossible(shelf).filter(q => !save.lab[q.key]);
+    const open = sel => left.some(q => sel.every(f => q.r.includes(f)));
+    $$('#lab-shelf .ing').forEach(b => {
+      const f = b.dataset.f, on = lab.sel.includes(f);
+      b.classList.toggle('on', on);
+      b.classList.toggle('spent', !on && (lab.sel.length >= 3 || !open([...lab.sel, f])));
+    });
+    // déjà essayé ?
+    const t = $('#lab-tried');
+    if (!t) return;
+    const was = lab.sel.length && save.tried[labTryKey()];
+    t.className = 'lab-tried' + (was ? ' ' + was : '');
+    const got = lab.sel.length && labFind();
+    t.className = 'lab-tried' + (got && save.lab[got.key] ? ' ok' : was ? ' ' + was : '');
+    t.innerHTML = !lab.sel.length ? ''
+      : got && save.lab[got.key] ? `✅ Déjà trouvée : « ${got.name} » est dans ton livre`
+      : was === 'ok' ? '✨ Déjà essayé : ça réagit ! Il te reste à l\'équilibrer'
+      : was === 'no' ? `❌ Déjà essayé${lab.heat ? ' en chauffant' : ' sans chauffer'} : rien ne se passe`
+      : !open(lab.sel) ? '😴 Plus rien de nouveau à trouver avec ce mélange'
+      : '';
   }
 
+  const labTryKey = () => [...lab.sel].sort().join('+') + (lab.heat ? '|🔥' : '');
   function labPick(f) {
     Sound.init();
     const at = lab.sel.indexOf(f);
@@ -957,13 +979,20 @@
     }
   }
 
+  // la réaction que donne le mélange en cours (selon qu'on chauffe ou non)
+  function labFind() {
+    const cands = LAB_Q.filter(q => q.rkey === [...lab.sel].sort().join('+'));
+    return cands.find(q => lab.heat ? q.heat === 'need' : q.heat === 'cold') || cands.find(q => !q.heat);
+  }
   function labMix() {
     Sound.init();
     if (!lab.sel.length) { Sound.nope(); labSay('Choisis d\'abord des ingrédients sur l\'étagère 👇'); return; }
     const key = [...lab.sel].sort().join('+');
     const cands = LAB_Q.filter(q => q.rkey === key);
-    const pick = cands.find(q => lab.heat ? q.heat === 'need' : q.heat === 'cold') || cands.find(q => !q.heat);
+    const pick = labFind();
     const pot = $('#lab-pot');
+    save.tried[labTryKey()] = pick ? 'ok' : 'no';
+    persist();
     if (pick) {
       Sound.whoosh();
       FX.burst(...centerXY(pot), { n: 40, speed: 9, colors: ['#ff6fb5', '#ffd23f', '#fff', '#8b5cf6'], shapes: ['star', 'spark'] });
@@ -973,6 +1002,7 @@
       return;
     }
     Sound.error();
+    drawPot();
     pot.classList.remove('shake'); void pot.offsetWidth; pot.classList.add('shake');
     if (cands.length && cands.some(q => q.heat === 'need')) { labSay('À froid, il ne se passe rien… 🤔 Et si tu <b>chauffais</b> ? 🔥', 'oh'); return; }
     if (cands.length) { labSay('Oups, trop chaud ! 🥵 Celle-là se fait <b>sans chauffer</b>.', 'oh'); return; }
