@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mon Archipel</title>
+  <meta name="theme-color" content="#ffe3f1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="moteur/archipel.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <div id="clouds" aria-hidden="true"></div>
+  <div id="discover" class="discover" hidden></div>
+  <div id="bg-bubbles" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <button class="logo" id="logo-btn" title="Accueil">
+      <span class="logo-text">Mon<b>Archipel</b></span>
+    </button>
+    <div class="topbar-right">
+      <button class="btn player-btn" id="player-btn" title="Mon prénom" aria-label="Mon prénom">🙂 <span id="player-name"></span></button>
+      <span class="total-stars" id="total-stars">★ 0</span>
+      <button class="btn coffret-btn" id="coffret-btn" title="Mon coffret" aria-label="Mon coffret">💎 <small id="coffret-count"></small></button>
+      <button class="icon-btn debug-btn" id="debug-btn" title="Debug : tout débloquer" aria-label="Debug : tout débloquer" hidden>🐞</button>
+      <button class="icon-btn" id="sound-btn" title="Son" aria-label="Son">🔊</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ====== ACCUEIL ====== -->
+    <section id="screen-home" class="screen">
+      <div id="map-view">
+        <div class="map-head">
+          <h1 class="title">Mon <span class="shine-text">Archipel</span></h1>
+          <p class="subtitle" id="hello">Touche une île pour l'explorer !</p>
+        </div>
+        <div class="map" id="map"></div>
+        <footer class="foot">
+          Ta progression est sauvegardée sur cet appareil.
+          <div><button class="btn ghost reset-all" id="reset-all-btn" title="Recommencer à zéro" aria-label="Recommencer à zéro">🗑️</button></div>
+        </footer>
+      </div>
+      <div id="island-view" class="island-view" hidden></div>
+      <div class="map-tip" id="map-tip" hidden></div>
+    </section>
+
+    <!-- ====== JEU ====== -->
+    <section id="screen-game" class="screen" hidden>
+      <div class="game-head">
+      <div class="game-top">
+        <button class="btn ghost" id="back-btn" title="Retour à la région" aria-label="Retour à la région">⬅️</button>
+        <div class="level-title">
+          <div class="level-label" id="level-label">Niveau 1</div>
+          <div class="level-name" id="level-name">…</div>
+        </div>
+        <div class="tools">
+          <button class="btn tool" id="reset-btn" title="Recommencer" aria-label="Recommencer">🔄</button>
+        </div>
+      </div>
+
+      <div class="boss-bar" id="boss-bar" hidden><div class="boss-fill" id="boss-fill"></div><span id="boss-text"></span></div>
+      </div>
+
+      <div class="play-area">
+      <div class="play-fit" id="play-fit">
+
+      <div id="exercice" class="exercice"></div>
+
+      </div>
+
+      </div>
+
+      <div class="bottom-row">
+        <div class="mascot" id="mascot">
+          <svg class="mascot-svg" viewBox="0 0 100 100" aria-hidden="true"></svg>
+          <div class="bubble" id="bubble">Bonjour !</div>
+        </div>
+        <button class="help-btn" id="hint-btn" title="Besoin d'aide ?" aria-label="Besoin d'aide ? Rappel ou indice"><span>💡</span><small>Aide</small><i class="badge" id="hint-badge"></i></button>
+        <button class="check-btn" id="check-btn" title="Vérifier" aria-label="Vérifier"><span>✓</span></button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ====== VICTOIRE ====== -->
+  <div class="modal" id="win-modal" hidden>
+    <div class="modal-card">
+      <div class="win-title">Bravo !</div>
+      <div class="stars" id="win-stars"><span class="star">★</span><span class="star">★</span><span class="star">★</span></div>
+      <div class="win-note" id="win-note"></div>
+      <div class="win-eq" id="win-eq"></div>
+      <div id="win-scene"></div>
+      <div class="fact"><b>💡 Le savais-tu ?</b><span id="win-fact"></span></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="replay-btn" title="Rejouer" aria-label="Rejouer">🔄</button>
+        <button class="btn ghost" id="levels-btn" title="Retour à la région" aria-label="Retour à la région">🏝️</button>
+        <button class="btn primary" id="next-btn" title="Question suivante" aria-label="Suivant">➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== COFFRET ====== -->
+  <div class="modal" id="coffret-modal" hidden>
+    <div class="modal-card wide">
+      <h2 class="reset-title" id="coffret-title">💎 Mon coffret</h2>
+      <p class="reset-text">Touche une découverte pour voir sa fiche.</p>
+      <div class="fiche" id="fiche" hidden></div>
+      <div id="coffret-grid"></div>
+      <div class="modal-actions"><button class="btn primary round" id="coffret-close" title="Fermer" aria-label="Fermer">✖</button></div>
+    </div>
+  </div>
+
+  <!-- ====== RAPPEL ====== -->
+  <div class="modal" id="rappel-modal" hidden>
+    <div class="modal-card rappel-card">
+      <div class="rappel-title" id="rappel-title"></div>
+      <div id="rappel-extra"></div>
+      <ul id="rappel-list"></ul>
+      <div class="modal-actions"><button class="btn tuto-again" id="tuto-again" title="Revoir le tuto" aria-label="Revoir le tuto">🎓</button><button class="btn primary round" title="Compris" aria-label="Compris">👍</button></div>
+    </div>
+  </div>
+
+  <!-- ====== TUTO ====== -->
+  <div id="tuto" class="tuto" hidden></div>
+
+  <!-- ====== BIENVENUE ====== -->
+  <div class="modal welcome-modal" id="welcome-modal" hidden>
+    <div class="modal-card welcome">
+      <div class="wel-mascot" id="wel-mascot"></div>
+      <h2 class="reset-title" id="wel-title">Bienvenue ! 👋</h2>
+      <div class="wel-talk" id="wel-talk" hidden><p id="wel-line"></p><div class="wel-dots" id="wel-dots"></div><button class="btn primary wel-next" id="wel-next" aria-label="Suivant">➜</button></div>
+      <label class="wel-label" for="name-input">Comment tu t'appelles ?</label>
+      <input id="name-input" class="name-input" maxlength="16" autocomplete="off" placeholder="Ton prénom ou ton pseudo">
+      <div class="wel-old" id="wel-old" hidden>
+        <p>🎉 Le jeu a changé : tout recommence à zéro ! <span id="wel-stars" hidden></span></p>
+        <div class="wel-choice">
+          <button class="btn" data-keep="1">💾 Je la garde</button>
+          <button class="btn" data-keep="0">🌱 Je recommence à zéro</button>
+        </div>
+      </div>
+      <div class="modal-actions"><button class="btn primary wel-go" id="wel-go" title="C'est parti" aria-label="C'est parti">🚀</button></div>
+    </div>
+  </div>
+
+  <!-- ====== CONFIRMATION REMISE À ZÉRO ====== -->
+  <div class="modal" id="reset-modal" hidden>
+    <div class="modal-card">
+      <div class="reset-icon">😮</div>
+      <h2 class="reset-title">Tout recommencer ?</h2>
+      <p class="reset-text">Tes étoiles, les régions débloquées, ton coffret et ton prénom seront effacés. On ne pourra pas revenir en arrière !</p>
+      <div class="modal-actions">
+        <button class="btn primary" id="reset-cancel-btn">Non, je garde tout</button>
+        <button class="btn danger" id="reset-confirm-btn">Oui, tout effacer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="levels.js"></script>
+  <script src="moteur/archipel.js"></script>
+  <script src="types/choix.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
