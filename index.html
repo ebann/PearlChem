@@ -8,6 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="moteur/archipel.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -71,11 +72,7 @@
       <div class="play-area">
       <div class="play-fit" id="play-fit">
 
-      <div id="equation" class="equation"></div>
-      <div id="workshop" class="workshop" hidden></div>
-      <div id="atomlab" class="atomlab" hidden></div>
-
-      <div id="counter" class="counter" hidden></div>
+      <div id="exercice" class="exercice"></div>
 
       </div>
 
@@ -83,30 +80,7 @@
 
       <div class="bottom-row">
         <div class="mascot" id="mascot">
-          <svg class="mascot-svg" viewBox="0 0 100 100" aria-hidden="true">
-            <defs>
-              <radialGradient id="mascotG" cx="35%" cy="30%" r="75%">
-                <stop offset="0" stop-color="#fff0fa"/>
-                <stop offset=".5" stop-color="#ff8fd0"/>
-                <stop offset="1" stop-color="#c2408f"/>
-              </radialGradient>
-            </defs>
-            <ellipse class="m-shadow" cx="50" cy="95" rx="24" ry="4" fill="rgba(80,40,120,.2)"/>
-            <g class="m-body">
-              <circle cx="50" cy="52" r="38" fill="url(#mascotG)"/>
-              <ellipse cx="35" cy="33" rx="12" ry="7" fill="#fff" opacity=".75" transform="rotate(-30 35 33)"/>
-              <g class="m-eyes">
-                <ellipse cx="38" cy="52" rx="5" ry="7" fill="#3a1d4d"/>
-                <ellipse cx="62" cy="52" rx="5" ry="7" fill="#3a1d4d"/>
-                <circle cx="40" cy="49" r="2" fill="#fff"/>
-                <circle cx="64" cy="49" r="2" fill="#fff"/>
-              </g>
-              <circle cx="27" cy="64" r="5" fill="#ff4f9a" opacity=".45"/>
-              <circle cx="73" cy="64" r="5" fill="#ff4f9a" opacity=".45"/>
-              <path class="m-crown" d="M30 18 L34 0 L43 10 L50 -4 L57 10 L66 0 L70 18Z" fill="#ffd23f" stroke="#c4932c" stroke-width="2"/>
-              <path class="m-mouth" d="M42 66 Q50 74 58 66" stroke="#3a1d4d" stroke-width="3" fill="none" stroke-linecap="round"/>
-            </g>
-          </svg>
+          <svg class="mascot-svg" viewBox="0 0 100 100" aria-hidden="true"></svg>
           <div class="bubble" id="bubble">Bonjour !</div>
         </div>
         <button class="help-btn" id="hint-btn" title="Besoin d'aide ?" aria-label="Besoin d'aide ? Rappel ou indice"><span>💡</span><small>Aide</small><i class="badge" id="hint-badge"></i></button>
@@ -192,23 +166,8 @@
   <script src="compounds.js"></script>
   <script src="levels.js"></script>
   <script src="lab.js"></script>
+  <script src="moteur/archipel.js"></script>
+  <script src="chimie.js"></script>
   <script src="game.js"></script>
-  <script>
-    // mise à jour automatique : le nouveau service worker prend la main → le jeu se recharge (hors exercice)
-    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      const hadSW = !!navigator.serviceWorker.controller;
-      navigator.serviceWorker.register('sw.js').then(reg => {
-        const check = () => reg.update().catch(() => {});
-        setInterval(check, 30 * 60 * 1000);
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-      }).catch(() => {});
-      let done = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!hadSW || done) return;
-        done = true;
-        if (window.pcUpdateReady) window.pcUpdateReady(); else location.reload();
-      });
-    }
-  </script>
 </body>
 </html>
